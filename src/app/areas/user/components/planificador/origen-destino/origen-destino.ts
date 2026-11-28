@@ -72,6 +72,7 @@ export class OrigenDestino implements OnChanges {
   private readonly ubicacion = inject(UbicacionService);
   private readonly campoOrigen = viewChild.required<ElementRef<HTMLInputElement>>('campoOrigen');
 
+  readonly aiSearch = input<BusquedaReciente | null>(null);
   readonly initialSearch = input<BusquedaReciente | null>(null);
   readonly search = output<BusquedaReciente>();
 
@@ -106,6 +107,27 @@ export class OrigenDestino implements OnChanges {
         origen: restaurar(origin, coordenadas?.origen),
         destino: restaurar(destination, coordenadas?.destino),
       });
+    }
+
+    const busquedaIA = this.aiSearch();
+
+    if (busquedaIA?.coordenadas) {
+      this.errorUbicacion.set(null);
+
+      this.formulario.setValue({
+        origen: {
+          nombre: busquedaIA.origin,
+          detalle: '',
+          coordenada: busquedaIA.coordenadas.origen,
+        },
+        destino: {
+          nombre: busquedaIA.destination,
+          detalle: '',
+          coordenada: busquedaIA.coordenadas.destino,
+        },
+      });
+
+      this.buscar();
     }
   }
 
