@@ -5,8 +5,9 @@ import { Component, computed, input } from '@angular/core';
 const COLONES = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC' });
 
 /**
- * Tarifas de ARESEP de cada ramal de la ruta (RF-TP-01). Si un ramal no tiene una tarifa
- * validada, muestra "Tarifa no disponible" en lugar de un monto.
+ * Tarifas de ARESEP (RF-TP-01) y medios de pago (RF-TP-03) de cada ramal de la ruta. Si un ramal
+ * no tiene una tarifa validada o un medio de pago registrado, muestra que no está disponible en
+ * lugar de un dato supuesto. Solo informa: no pide datos bancarios ni procesa pagos.
  */
 @Component({
   selector: 'app-tarifas-ruta',
@@ -29,5 +30,21 @@ export class TarifasRuta {
    */
   protected formatearColones(monto: number): string {
     return COLONES.format(monto);
+  }
+
+  /**
+   * Describe los medios de pago que acepta un ramal.
+   *
+   * @param aceptaPagoElectronico Dato del ramal: `true`, `false` o `null` si no está registrado.
+   * @returns El texto del medio de pago, o `null` si no está registrado.
+   */
+  protected medioDePago(aceptaPagoElectronico: boolean | null): string | null {
+    if (aceptaPagoElectronico === true) {
+      return 'Efectivo y tarjeta sin contacto (SINPE-TP)';
+    }
+    if (aceptaPagoElectronico === false) {
+      return 'Solo efectivo';
+    }
+    return null;
   }
 }
