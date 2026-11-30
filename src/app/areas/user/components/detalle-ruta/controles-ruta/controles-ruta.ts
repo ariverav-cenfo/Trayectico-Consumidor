@@ -1,8 +1,8 @@
-import { Component, input, output } from '@angular/core'; // Importar input
+import { Component, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { ValorControlesRuta } from '../../../../../interfaces/valor-controles-ruta';
 import type { SentidoRecorrido } from '../../../../../interfaces/recorrido';
-import type { Ruta } from '../../../../../interfaces/ruta'; // Importar la interfaz Ruta
+import type { Ruta } from '../../../../../interfaces/ruta';
 
 @Component({
   selector: 'app-controles-ruta',
@@ -11,15 +11,17 @@ import type { Ruta } from '../../../../../interfaces/ruta'; // Importar la inter
   styles: ':host { display: block; }',
 })
 export class ControlesRuta {
-  // Recibe la ruta que le pasamos desde detalle-ruta.html
-  readonly route = input<Ruta>(); 
-  
-  readonly change = output<ValorControlesRuta>();
+  readonly route = input<Ruta>();
+
+  readonly controlsChange = output<ValorControlesRuta>();
 
   protected ramal = '';
   protected sentidoRecorrido: SentidoRecorrido = '1-2';
 
   protected emit() {
-    this.change.emit({ ramal: this.ramal, sentidoRecorrido: this.sentidoRecorrido });
+    this.controlsChange.emit({
+      ramal: this.ramal,
+      sentidoRecorrido: this.sentidoRecorrido,
+    });
   }
 }
