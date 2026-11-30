@@ -1,3 +1,7 @@
+:host {
+  display: block;
+}
+
 figure {
   position: relative;
   background: #ecf2ef;
@@ -6,30 +10,89 @@ figure {
   overflow: hidden;
   margin: 0;
 }
-span {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  border: 1px solid #c7d5d0;
-  border-radius: 12px;
-  background: white;
-  color: #5d6e68;
-  padding: 2px 16px;
-  font-size: 28px;
-}
-svg {
-  display: block;
+
+.map-canvas {
   width: 100%;
+  height: 320px;
 }
+
+.map-legend {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  gap: 14px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #c7d5d0;
+  font-size: 0.85rem;
+  color: #24332f;
+}
+
+.legend-line {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  vertical-align: middle;
+  margin-right: 6px;
+  border-top: 3px solid #1b5e4b;
+}
+
+.legend-line--walk {
+  border-top-style: dashed;
+  border-top-color: #4a635d;
+}
+
+.map-fallback {
+  padding: 16px 20px;
+  color: #24332f;
+}
+
+.fallback-title {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.fallback-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+:host ::ng-deep .trayectico-marker {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid #1b5e4b;
+  background: #ffffff;
+  cursor: pointer;
+  padding: 0;
+}
+
+:host ::ng-deep .trayectico-marker--origen,
+:host ::ng-deep .trayectico-marker--abordaje {
+  width: 16px;
+  height: 16px;
+  background: #1b5e4b;
+  border-color: #ffffff;
+}
+
+:host ::ng-deep .trayectico-marker--destino,
+:host ::ng-deep .trayectico-marker--bajada {
+  width: 16px;
+  height: 16px;
+  background: #b42318;
+  border-color: #ffffff;
+}
+
 @media (max-width: 600px) {
   figure {
     border-radius: 10px;
   }
-  span {
-    font-size: 18px;
-    top: 8px;
-    left: 8px;
-    padding-inline: 10px;
-    border-radius: 8px;
+
+  .map-canvas {
+    height: 260px;
   }
 }
