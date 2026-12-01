@@ -1,9 +1,19 @@
 export interface ParadaRuta {
-  id: number;
+  id: string | number;
   name: string;
   codigo?: string;
   lat?: number;
   lon?: number;
+  latitud?: number;
+  longitud?: number;
+  activa?: boolean;
+}
+
+export interface ParadaPayload {
+  id: string;
+  name: string;
+  latitud: number;
+  longitud: number;
 }
 
 export interface ParadaRecorridoDto {
