@@ -5,10 +5,3 @@ export interface ParadaRuta {
   longitud?: number;
   activa?: boolean;
 }
-
-export interface ParadaPayload {
-  id: string;
-  name: string;
-  latitud: number;
-  longitud: number;
-}
