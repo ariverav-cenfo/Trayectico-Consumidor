@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { SesionService } from '../../../services/sesion.service';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -7,4 +8,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   styleUrl: './navigation-bar.css',
   templateUrl: './navigation-bar.html',
 })
-export class NavigationBar {}
+export class NavigationBar {
+  protected readonly sesion = inject(SesionService);
+}
