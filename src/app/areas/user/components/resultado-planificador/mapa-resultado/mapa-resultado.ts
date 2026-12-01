@@ -59,15 +59,16 @@ export class MapaResultado implements OnDestroy {
   /** Etiqueta accesible descriptiva del mapa. */
   readonly ariaLabel = input<string>('Mapa interactivo del recorrido');
 
-  /** Retrocompatibilidad temporal mientras se migra el planificador. */
-  readonly points = input<string>('');
-
   protected readonly mapError = signal(false);
   protected readonly mapReady = signal(false);
   protected readonly tieneTramosViaje = computed(() => this.tramos().length > 0);
 
   private map?: mapboxgl.Map;
   private markers: mapboxgl.Marker[] = [];
+
+  private get mbgl(): typeof mapboxgl {
+    return (mapboxgl as unknown as { default?: typeof mapboxgl }).default ?? mapboxgl;
+  }
 
   constructor() {
     effect(() => {
@@ -114,7 +115,7 @@ export class MapaResultado implements OnDestroy {
     }
 
     try {
-      const mbgl = (mapboxgl as unknown as { default?: typeof mapboxgl }).default ?? mapboxgl;
+      const mbgl = this.mbgl;
 
       const map = new mbgl.Map({
         accessToken: token,
@@ -193,7 +194,7 @@ export class MapaResultado implements OnDestroy {
     }
 
     this.limpiarMarcadores();
-    const bounds = new mapboxgl.LngLatBounds();
+    const bounds = new this.mbgl.LngLatBounds();
     let hayCoordenadas = false;
 
     const featuresBus: GeoJSON.Feature<GeoJSON.LineString>[] = [];
@@ -271,9 +272,9 @@ export class MapaResultado implements OnDestroy {
     el.className = `trayectico-marker trayectico-marker--${tipo}`;
     el.setAttribute('aria-label', etiqueta);
 
-    const popup = new mapboxgl.Popup({ offset: 14, closeButton: false }).setText(etiqueta);
+    const popup = new this.mbgl.Popup({ offset: 14, closeButton: false }).setText(etiqueta);
 
-    const marker = new mapboxgl.Marker({ element: el })
+    const marker = new this.mbgl.Marker({ element: el })
       .setLngLat(coord)
       .setPopup(popup)
       .addTo(this.map);

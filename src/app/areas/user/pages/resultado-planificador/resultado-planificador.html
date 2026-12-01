@@ -22,7 +22,12 @@
      [selectedId]="currentOption.id"
      (choose)="choose($event)"
     />
-    <app-mapa-resultado [points]="PuntosSeleccion()" />
+    <app-mapa-resultado
+      [tramos]="tramosSeleccion()"
+      [marcadoresViaje]="marcadoresSeleccion()"
+      [fallbackSteps]="pasosRespaldoSeleccion()"
+      [ariaLabel]="'Mapa de la opción de viaje seleccionada'"
+    />
     <app-paso-a-paso [steps]="currentOption.tramos" />
     <app-tarifa [price]="tarifaSeleccion()" [payment]="MetodoSeleccion()" />
     <app-enlace-detalle-ruta [routeId]="IdRutaPrimaria()" />

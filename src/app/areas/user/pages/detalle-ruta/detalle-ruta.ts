@@ -1,7 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { toSignal, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, of, switchMap, combineLatest } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of, switchMap } from 'rxjs';
 
 import { RutaService } from '../../../../services/ruta.service';
 import type { ValorControlesRuta } from '../../../../interfaces/valor-controles-ruta';
@@ -41,11 +41,19 @@ export class DetalleRuta {
 
   protected readonly controls = signal<ValorControlesRuta>({ ramal: '', sentidoRecorrido: '1-2' });
 
-  /** Actualiza el ramal y sentido elegidos ignorando eventos nativos del DOM. */
-  protected actualizarControles(evento: ValorControlesRuta | Event): void {
-    if (evento instanceof Event) {
-      return;
-    }
+  constructor() {
+    effect(() => {
+      const ruta = this.current();
+      const primerRamal = ruta?.ramales?.[0]?.codigo_ramal ?? '';
+      this.controls.set({
+        ramal: primerRamal,
+        sentidoRecorrido: '1-2',
+      });
+    });
+  }
+
+  /** Actualiza el ramal y sentido elegidos. */
+  protected actualizarControles(evento: ValorControlesRuta): void {
     this.controls.set(evento);
   }
 
@@ -79,7 +87,7 @@ export class DetalleRuta {
     { initialValue: undefined },
   );
 
-  /** Recorrido real del backend correspondiente al ramal y sentido seleccionados. */
+/** Recorrido real del backend correspondiente al ramal y sentido seleccionados. */
   protected readonly recorridoActual = computed(() => {
     const ruta = this.current();
     const { ramal: ramalSeleccionado, sentidoRecorrido } = this.controls();
@@ -101,60 +109,15 @@ export class DetalleRuta {
       return undefined;
     }
 
-    // 1. Busca primero el recorrido real del sentido seleccionado en la BD
-    const recorridoExacto =
+    return (
       ramal.recorridos.find(
         (rec) => rec.sentido_recorrido === sentidoRecorrido && rec.activo,
-      ) ?? ramal.recorridos.find((rec) => rec.sentido_recorrido === sentidoRecorrido);
-
-    if (recorridoExacto) {
-      return recorridoExacto;
-    }
-
-    // 2. Si pidió 2-1 pero la BD solo tiene 1-2, invierte las paradas de 1-2
-    if (sentidoRecorrido === '2-1') {
-      const recorridoIda = ramal.recorridos.find((rec) => rec.sentido_recorrido === '1-2');
-      if (recorridoIda) {
-        return {
-          ...recorridoIda,
-          paradas: [...(recorridoIda.paradas ?? [])].reverse(),
-          geometria: recorridoIda.geometria
-            ? {
-                ...recorridoIda.geometria,
-                coordinates: [...recorridoIda.geometria.coordinates].reverse(),
-              }
-            : null,
-        };
-      }
-    }
-
-    return undefined;
+      ) ?? ramal.recorridos.find((rec) => rec.sentido_recorrido === sentidoRecorrido)
+    );
   });
 
-  /** Paradas y trazado real [lat, lon] derivados del recorrido actual. */
-  protected readonly datosRecorrido = computed(() =>
-    mapearRecorridoParaVista(this.recorridoActual()),
-  );
-
   /** Paradas reales para <app-paradas-ruta [stops]="stops()" /> */
-  protected readonly stops = computed(() => this.datosRecorrido().paradas);
-
-  /** Coordenadas reales [lat, lon][] listas para el componente de mapa */
-  protected readonly trazadoLatLng = computed(() => this.datosRecorrido().trazadoLatLng);
-
-  // Temporal: se mantiene hasta actualizar MapaResultado con las coordenadas reales
-  protected readonly points = toSignal(
-    combineLatest([this.route.paramMap, toObservable(this.controls)]).pipe(
-      switchMap(([params, controls]) => {
-        const id = params.get('id');
-        if (!id || !controls.ramal || !controls.sentidoRecorrido) {
-          return of('');
-        }
-        return this.transport.obtenerPuntosMapa(id, controls).pipe(
-          catchError(() => of('')),
-        );
-      }),
-    ),
-    { initialValue: '' },
+  protected readonly stops = computed(
+    () => mapearRecorridoParaVista(this.recorridoActual()).paradas,
   );
 }

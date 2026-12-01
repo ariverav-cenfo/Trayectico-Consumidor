@@ -1,19 +1,18 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { AVISOS_DEMO, PARADAS_DEMO } from '../data/datos-demo';
+import { AVISOS_DEMO } from '../data/datos-demo';
 import { EXAMPLE_OPTIONS } from '../data/demo-trip-options';
 import type { ValorFiltrosAvisos } from '../interfaces/valor-filtros-avisos';
-import type { ValorControlesRuta } from '../interfaces/valor-controles-ruta';
 import type { Ruta, RutaConRamales } from '../interfaces/ruta';
 import { environment } from '../../environments/environment';
-import type { ParadaRuta } from '../interfaces/parada-ruta';
 import type { Aviso } from '../interfaces/aviso';
 import type { TripOption } from '../interfaces/trip-option';
 import { Observable, catchError, map, of, throwError } from 'rxjs';
 
 /**
- * Acceso a rutas, avisos y paradas. Solo GET /rutas y GET /rutas/{codigo} existen en el backend;
- * avisos, paradas, geometría y opciones de viaje siguen siendo datos de ejemplo.
+ * Acceso a rutas y avisos. Solo GET /rutas y GET /rutas/{codigo} existen en el backend
+ * (las paradas y geometría vienen dentro de GET /rutas/{codigo});
+ * los avisos siguen siendo datos de ejemplo.
  */
 @Injectable({ providedIn: 'root' })
 export class RutaService {
@@ -86,23 +85,6 @@ export class RutaService {
   obtenerAvisoActivo(routeId: string | null): Observable<Aviso | undefined> {
     return this.buscarAvisos().pipe(
       map((avisos) => avisos.find((alert) => !alert.resolved && alert.routeId === routeId)),
-    );
-  }
-
-  /** Paradas del ramal elegido, ordenadas según el sentido (datos de ejemplo). */
-  obtenerParadas(_routeId: string, controls: ValorControlesRuta): Observable<ParadaRuta[]> {
-    const stops = (controls.ramal === 'alterno' ? PARADAS_DEMO.slice(0, 6) : PARADAS_DEMO).map(
-      (stop) => ({ ...stop }),
-    );
-    return of(controls.sentidoRecorrido === '2-1' ? stops.reverse() : stops);
-  }
-
-  /** Puntos del trazo de ejemplo que dibuja el mapa para el ramal elegido. */
-  obtenerPuntosMapa(_routeId: string, controls: ValorControlesRuta): Observable<string> {
-    return of(
-      controls.ramal === 'alterno'
-        ? '40,180 100,140 160,96 220,96 280,60 322,48'
-        : '40,180 100,140 160,146 220,96 280,105 322,65',
     );
   }
 

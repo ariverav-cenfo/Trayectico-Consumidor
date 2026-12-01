@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import './app/areas/user/components/user-ui.css';
-@import 'leaflet/dist/leaflet.css';
 @import 'mapbox-gl/dist/mapbox-gl.css';
 
 @theme {
