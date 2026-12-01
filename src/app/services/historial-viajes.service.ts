@@ -47,7 +47,8 @@ export class HistorialViajesService{
     if(!this.sesion.activa()) return;
 
     this.cargandoState.set(true);
-    this.http.get<ViajeGuardado[]>(this.apiUrl, {headers: this.getAuthHeaders()})
+    this.http
+    .get<ViajeGuardado[]>(this.apiUrl, {headers: this.getAuthHeaders()})
     .subscribe({
       next: (trips) =>{
         this.state.set(trips);
@@ -78,7 +79,7 @@ export class HistorialViajesService{
     if(!this.sesion.activa()) return;
 
     this.http
-    .patch<ViajeGuardado>(
+    .put<ViajeGuardado>(
       `${this.apiUrl}/${id}`,
       {option, summary, price},
       {headers: this.getAuthHeaders()},
@@ -96,7 +97,7 @@ export class HistorialViajesService{
     if(!this.sesion.activa()) return;
 
     const previo = this.state();
-    this.state.set([]);
+    this.state.update((actual) => actual.filter((trip) => trip.id !== id));
 
     this.http
     .delete<void>(this.apiUrl, { headers: this.getAuthHeaders() })
