@@ -1,6 +1,7 @@
-:host{
-    display: block;
+:host {
+  display: block;
 }
+
 .sr-only {
   position: absolute;
   width: 1px;

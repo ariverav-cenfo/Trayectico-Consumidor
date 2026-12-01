@@ -1,16 +1,18 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AdminFormularioParada } from './admin-formulario-parada';
+import { AdminPanel } from './admin-panel';
 
-describe('AdminFormularioParada', () => {
-  let component: AdminFormularioParada;
-  let fixture: ComponentFixture<AdminFormularioParada>;
+describe('AdminPanel', () => {
+  let component: AdminPanel;
+  let fixture: ComponentFixture<AdminPanel>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AdminFormularioParada],
+      imports: [AdminPanel],
+      providers: [provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(AdminFormularioParada);
+    fixture = TestBed.createComponent(AdminPanel);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

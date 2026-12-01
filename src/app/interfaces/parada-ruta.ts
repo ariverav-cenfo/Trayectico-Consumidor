@@ -9,13 +9,6 @@ export interface ParadaRuta {
   activa?: boolean;
 }
 
-export interface ParadaPayload {
-  id: string;
-  name: string;
-  latitud: number;
-  longitud: number;
-}
-
 export interface ParadaRecorridoDto {
   codigo_parada_recorrido: string;
   nombre_parada_recorrido: string;
