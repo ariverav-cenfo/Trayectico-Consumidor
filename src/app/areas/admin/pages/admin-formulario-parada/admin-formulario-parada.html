@@ -1,1 +1,57 @@
-<p>admin-formulario-parada works!</p>
+<main class="admin-page">
+  <a class="back-link" routerLink="/admin/paradas">← Volver a paradas</a>
+  <header class="page-heading">
+    <p class="eyebrow">Administración del sistema</p>
+    <h1>{{ editando ? 'Actualizar parada' : 'Registrar parada' }}</h1>
+    <p class="subtitle">Los datos se contrastan con la fuente oficial del CTP antes de guardarse.</p>
+  </header>
+
+  @if (error) {
+    <p class="notice error" role="alert">{{ error }}</p>
+  }
+  @if (cargando) {
+    <p class="notice" role="status">Cargando información de la parada…</p>
+  } @else {
+    <form class="form-card" #form="ngForm" (ngSubmit)="guardar()" novalidate>
+      <div class="form-grid">
+        <label class="field">
+          <span>Identificador de la parada</span>
+          <input
+            name="id"
+            [(ngModel)]="parada.id"
+            required
+            maxlength="80"
+            autocomplete="off"
+            [readonly]="editando"
+            placeholder="Identificador oficial del CTP"
+          />
+          <small>Debe coincidir con el identificador que utiliza el CTP.</small>
+        </label>
+        <label class="field">
+          <span>Nombre</span>
+          <input name="name" [(ngModel)]="parada.name" required maxlength="160" autocomplete="off" placeholder="Nombre oficial de la parada" />
+        </label>
+        <label class="field">
+          <span>Latitud</span>
+          <input name="latitud" type="number" [(ngModel)]="parada.latitud" required min="-90" max="90" step="any" inputmode="decimal" placeholder="9.9281" />
+        </label>
+        <label class="field">
+          <span>Longitud</span>
+          <input name="longitud" type="number" [(ngModel)]="parada.longitud" required min="-180" max="180" step="any" inputmode="decimal" placeholder="-84.0907" />
+        </label>
+      </div>
+
+      <div class="source-note">
+        <strong>Validación oficial</strong>
+        <span>Si la API del CTP no confirma el identificador, el nombre y las coordenadas, no se guardará el registro.</span>
+      </div>
+
+      <footer class="form-actions">
+        <a class="secondary-button" routerLink="/admin/paradas">Cancelar</a>
+        <button class="primary-button" type="submit" [disabled]="guardando || form.invalid">
+          {{ guardando ? 'Validando y guardando…' : editando ? 'Actualizar parada' : 'Registrar parada' }}
+        </button>
+      </footer>
+    </form>
+  }
+</main>
