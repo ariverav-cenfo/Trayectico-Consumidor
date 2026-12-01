@@ -105,6 +105,32 @@ describe('Acceso a las áreas por rol', () => {
     expect(router.url).toBe(destinoAdmin);
   });
 
+  it.each([
+    ['/rutas', 'Rutas'],
+    ['/rutas/1', 'Ruta no encontrada'],
+  ])('deja consultar %s sin iniciar sesión (SCRUM-118)', async (url, texto) => {
+    TestBed.inject(RolService).simular('publico');
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl(url);
+
+    expect(TestBed.inject(Router).url).toBe(url);
+    expect(harness.routeNativeElement?.textContent).toContain(texto);
+    expect(harness.routeNativeElement?.querySelector('app-navigation-bar')).not.toBeNull();
+  });
+
+  it.each(['/planificar', '/historial', '/perfil', '/avisos'])(
+    'sigue pidiendo sesión para %s',
+    async (url) => {
+      TestBed.inject(RolService).simular('publico');
+      const harness = await RouterTestingHarness.create();
+
+      await harness.navigateByUrl(url);
+
+      expect(TestBed.inject(Router).url).toBe('/');
+    },
+  );
+
   it('redirige al inicio una URL inexistente con rol publico mediante canMatch', async () => {
     TestBed.inject(RolService).simular('publico');
     const harness = await RouterTestingHarness.create();
