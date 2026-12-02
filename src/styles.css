@@ -6,8 +6,14 @@
 }
 
 :root {
-  --trayectico-shell-max-width: 899px;
+  --trayectico-shell-max-width: 100%;
   --trayectico-shell-gutter: max(0px, (100% - var(--trayectico-shell-max-width)) / 2);
+}
+
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --trayectico-shell-max-width: 899px;
+  }
 }
 
 body {
