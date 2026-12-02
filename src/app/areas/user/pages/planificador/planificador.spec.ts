@@ -77,7 +77,7 @@ describe('Planificador', () => {
     await fixture.whenStable();
     expect(origin.value).toBe('Heredia');
     expect(destination.value).toBe('San José');
-    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    element.querySelector('app-origen-destino form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
     expect(JSON.parse(localStorage.getItem('trayectico-recent-searches')!)).toEqual([
       {
@@ -108,7 +108,7 @@ describe('Planificador', () => {
     expect(destination.value).toBe('San José');
 
     // La búsqueda reciente vuelve con coordenadas: se puede buscar sin elegir los lugares de nuevo.
-    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    element.querySelector('app-origen-destino form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
     expect(element.querySelector('#errorOrigen')).toBeNull();
     expect(element.querySelector('#errorDestino')).toBeNull();
@@ -140,7 +140,7 @@ describe('Planificador al volver de los resultados', () => {
     expect(element.querySelector<HTMLInputElement>('#txtOrigen')!.value).toBe('San José');
     expect(element.querySelector<HTMLInputElement>('#txtDestino')!.value).toBe('Heredia');
 
-    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    element.querySelector('app-origen-destino form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
     expect(element.querySelector('#errorOrigen')).toBeNull();
     expect(navigate).toHaveBeenCalledWith(['/planificar/resultado'], {

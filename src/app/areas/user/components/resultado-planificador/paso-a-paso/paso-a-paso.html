@@ -38,9 +38,12 @@
             <div class="bus-meta">
               <span>Recorrido: {{ tramo.distancia_metros }} m</span>
               @if (tramo.tarifa !== null && tramo.tarifa !== undefined) {
-                <span>· Tarifa: {{ tramo.tarifa | currency:'CRC':'symbol':'1.0-2' }}</span>
+                <span class="tarifa-tramo">· Tarifa: {{ formatearColones(tramo.tarifa) }}</span>
+                @if (tramo.tarifa_exacta === false) {
+                  <span> (viaje completo)</span>
+                }
               } @else {
-                <span>· Tarifa no disponible</span>
+                <span class="tarifa-tramo">· Tarifa no disponible</span>
               }
               @if (tramo.acepta_pago_electronico === true) {
                 <span>· Pago electrónico disponible</span>
