@@ -116,6 +116,7 @@ export class MapaResultado implements OnDestroy {
 
     try {
       const mbgl = this.mbgl;
+      mbgl.workerUrl = '/mapbox-gl-csp-worker.js';
 
       const map = new mbgl.Map({
         accessToken: token,
