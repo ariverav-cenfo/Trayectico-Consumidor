@@ -20,6 +20,7 @@ const MOCK_RUTA_DETALLE: RutaConRamales = {
   nombre_ruta: 'SAN JOSÉ - LA PEREGRINA',
   ramales: [
     {
+      acepta_pago_electronico: false,
       codigo_ramal: '0010-A',
       nombre_ramal: 'RAMAL PRINCIPAL',
       tarifa: null,

@@ -61,6 +61,7 @@ const RUTA_CON_RAMALES: RutaConRamales = {
   nombre_ruta: 'SAN JOSÉ - LA PEREGRINA',
   ramales: [
     {
+      acepta_pago_electronico: false,
       codigo_ramal: '0010-A',
       nombre_ramal: 'RAMAL PRINCIPAL',
       tarifa: null,
@@ -127,6 +128,7 @@ const RUTA_CON_RAMALES: RutaConRamales = {
       ],
     },
     {
+      acepta_pago_electronico: false,
       codigo_ramal: '0010-B',
       nombre_ramal: 'RAMAL SOLO IDA',
       tarifa: null,
