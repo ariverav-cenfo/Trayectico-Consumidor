@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CalculoViajeService } from '../../../../services/calculo-viaje.service';
 import type { OpcionesViajeResponseDTO, ViajeRequestDTO } from '../../../../interfaces/api-calculo-viaje';
+import type { TripStepData } from '../../../../interfaces/trip-option';
 import { Resultados } from '../../components/resultado-planificador/resultados/resultados';
 import {
   MapaResultado,
@@ -24,7 +25,6 @@ const PARAMS_BUSQUEDA = [
   'destino_lat',
 ] as const;
 
-/** Formato de colones costarricenses, por ejemplo "₡240,00" (igual que en el detalle de la ruta). */
 const COLONES = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC' });
 
 @Component({
@@ -46,7 +46,6 @@ export class ResultadoPlanificador {
   protected readonly selected = signal<OpcionesViajeResponseDTO | null>(null);
   protected readonly cargando = signal<boolean>(false);
   protected readonly error = signal<string | null>(null);
-  /** Última búsqueda enviada; se reusa en "Reintentar". Es null si faltan coordenadas. */
   private solicitud: ViajeRequestDTO | null = null;
 
   protected readonly paramsCambiarBusqueda = computed(() => {
@@ -188,13 +187,12 @@ export class ResultadoPlanificador {
   });
 
   protected readonly tarifaSeleccion = computed(() => {
-    const costo = this.selected()?.costo_total;
+    const costo = this.opcionActiva()?.costo_total;
     return costo !== null && costo !== undefined ? COLONES.format(costo) : 'Tarifa no disponible';
   });
 
-  /** Explica por qué no hay total o por qué el total puede ser menor (RF-TP-04). */
   protected readonly notaTarifa = computed(() => {
-    const busTramos = this.selected()?.tramos.filter((t) => t.tipo === 'bus') ?? [];
+    const busTramos = this.opcionActiva()?.tramos.filter((t) => t.tipo === 'bus') ?? [];
     if (busTramos.some((t) => t.tarifa === null || t.tarifa === undefined)) {
       return 'Al menos un tramo no tiene tarifa registrada en ARESEP, así que no se muestra un total.';
     }
@@ -220,18 +218,22 @@ export class ResultadoPlanificador {
   constructor() {
     const query = this.route.snapshot.queryParamMap;
 
-    const leer = (nombre: string) => {
-      const valor = snapshot.get(nombre);
+    const leerCoord = (nombre: string) => {
+      const valor = query.get(nombre);
       return valor === null || valor.trim() === '' ? NaN : Number(valor);
     };
 
-    const origenLat = leer('origen_lat');
-    const origenLon = leer('origen_lon');
-    const destinoLon = leer('destino_lon');
-    const destinoLat = leer('destino_lat');
+    const origenLat = leerCoord('origen_lat');
+    const origenLon = leerCoord('origen_lon');
+    const destinoLat = leerCoord('destino_lat');
+    const destinoLon = leerCoord('destino_lon');
 
-    if (Number.isFinite(origenLat) && Number.isFinite(origenLon) &&
-      Number.isFinite(destinoLon) && Number.isFinite(destinoLat)) {
+    if (
+      Number.isFinite(origenLat) &&
+      Number.isFinite(origenLon) &&
+      Number.isFinite(destinoLon) &&
+      Number.isFinite(destinoLat)
+    ) {
       this.solicitud = {
         origen: { lat: origenLat, lon: origenLon },
         destino: { lon: destinoLon, lat: destinoLat },
@@ -242,37 +244,33 @@ export class ResultadoPlanificador {
     }
   }
 
-  /** Indica si se puede volver a intentar la búsqueda (hay coordenadas válidas). */
   protected puedeReintentar(): boolean {
     return this.solicitud !== null;
   }
 
-  /** Pide las opciones de viaje al Servidor. También lo usa el botón "Reintentar". */
   protected buscar() {
     if (!this.solicitud) return;
-    const snapshot = this.route.snapshot.queryParamMap;
+    const query = this.route.snapshot.queryParamMap;
     this.error.set(null);
     this.cargando.set(true);
-    this.calculoViajeService
-      .buscarViaje(this.solicitud)
-      .subscribe({
-        next: (res) => {
-          const withIds: OpcionesViajeResponseDTO[] = res.opciones.map((op, idx) => ({
-            ...op,
-            id: `opcion-${idx}`,
-          }));
-          this.options.set(withIds);
+    this.calculoViajeService.buscarViaje(this.solicitud).subscribe({
+      next: (res) => {
+        const withIds: OpcionesViajeResponseDTO[] = res.opciones.map((op, idx) => ({
+          ...op,
+          id: `opcion-${idx}`,
+        }));
+        this.options.set(withIds);
 
-          const preselectedId = snapshot.get('option');
-          const initial = withIds.find((o) => o.id === preselectedId) ?? withIds[0] ?? null;
-          this.selected.set(initial);
-          this.cargando.set(false);
-        },
-        error: (err) => {
-          this.error.set(err.error?.mensaje ?? 'No se pudieron calcular las rutas.');
-          this.cargando.set(false);
-        },
-      });
+        const preselectedId = query.get('option');
+        const initial = withIds.find((o) => o.id === preselectedId) ?? withIds[0] ?? null;
+        this.selected.set(initial);
+        this.cargando.set(false);
+      },
+      error: (err) => {
+        this.error.set(err.error?.mensaje ?? 'No se pudieron calcular las rutas.');
+        this.cargando.set(false);
+      },
+    });
   }
 
   protected choose(option: OpcionesViajeResponseDTO) {
