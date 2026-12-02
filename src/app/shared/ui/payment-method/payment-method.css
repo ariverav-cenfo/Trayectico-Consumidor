@@ -18,13 +18,11 @@ p {
   margin-top: 16px;
   color: #5d6e68;
 }
-@media (max-width: 600px) {
-  p {
-    font-size: 18px;
-  }
-  .payment {
-    gap: 14px;
-    padding: 16px;
-    border-radius: 10px;
-  }
+p {
+  font-size: 18px;
+}
+.payment {
+  gap: 14px;
+  padding: 16px;
+  border-radius: 10px;
 }

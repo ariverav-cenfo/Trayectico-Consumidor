@@ -1,7 +1,7 @@
 .fields {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
 }
 .places {
   display: grid;
@@ -9,17 +9,17 @@
   min-width: 0;
 }
 label {
-  font-size: 28px;
+  font-size: 18px;
   font-weight: 700;
   margin-bottom: 6px;
 }
 input {
   width: 100%;
-  min-height: 88px;
+  min-height: 56px;
   border: 2px solid #c7d5d0;
-  border-radius: 16px;
-  padding: 16px 24px;
-  font-size: 32px;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 18px;
 }
 input.con-error {
   border-color: #c62828;
@@ -28,8 +28,8 @@ label:not(:first-child) {
   margin-top: 24px;
 }
 svg {
-  width: 40px;
-  height: 40px;
+  width: 28px;
+  height: 28px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -43,24 +43,24 @@ button {
 .swap {
   display: grid;
   place-items: center;
-  flex: 0 0 88px;
-  height: 88px;
+  flex: 0 0 48px;
+  height: 56px;
   border: 2px solid #c7d5d0;
-  border-radius: 16px;
+  border-radius: 10px;
   color: var(--color-trayectico-primary);
 }
 .search {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  min-height: 88px;
-  margin: 32px 0 0 auto;
-  padding: 20px 40px;
-  border-radius: 16px;
+  gap: 12px;
+  min-height: 56px;
+  margin: 24px 0 0 auto;
+  padding: 14px 24px;
+  border-radius: 10px;
   color: white;
   background: var(--color-trayectico-primary);
-  font-size: 32px;
+  font-size: 20px;
   font-weight: 700;
 }
 .ubicacion {
@@ -68,20 +68,20 @@ button {
   align-items: center;
   justify-self: start;
   gap: 8px;
-  min-height: 56px;
+  min-height: 44px;
   margin-top: 8px;
-  padding: 8px 16px;
+  padding: 8px 12px;
   border: 1px solid var(--color-trayectico-primary);
-  border-radius: 16px;
+  border-radius: 10px;
   background: #ffffff;
   color: var(--color-trayectico-primary);
   font: inherit;
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 600;
 }
 .ubicacion svg {
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
 }
 .ubicacion:disabled {
   opacity: 0.4;
@@ -93,11 +93,11 @@ button {
   gap: 8px;
   margin: 8px 0 0;
   color: #c62828;
-  font-size: 22px;
+  font-size: 16px;
 }
 .mensaje-error svg {
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
   margin-top: 1px;
 }
 .sugerencias {
@@ -105,7 +105,7 @@ button {
   margin: 8px 0 0;
   padding: 0;
   border: 2px solid #c7d5d0;
-  border-radius: 16px;
+  border-radius: 10px;
   background: #ffffff;
   overflow: hidden;
 }
@@ -118,12 +118,12 @@ button {
   align-items: flex-start;
   gap: 4px;
   width: 100%;
-  min-height: 64px;
-  padding: 12px 24px;
+  min-height: 48px;
+  padding: 10px 12px;
   border: 0;
   background: none;
   font: inherit;
-  font-size: 24px;
+  font-size: 16px;
   color: #1f2523;
   text-align: left;
 }
@@ -131,7 +131,7 @@ button {
   background: #edf2f0;
 }
 .sugerencias .detalle {
-  font-size: 18px;
+  font-size: 14px;
   color: #5b6b66;
 }
 input:focus-visible,
@@ -142,63 +142,4 @@ button:focus-visible {
 .sugerencias button:focus-visible {
   outline-offset: -3px;
   background: #edf2f0;
-}
-@media (max-width: 600px) {
-  .fields {
-    gap: 10px;
-  }
-  label {
-    font-size: 18px;
-  }
-  input {
-    min-height: 56px;
-    font-size: 18px;
-    padding: 12px;
-    border-radius: 10px;
-  }
-  .swap {
-    flex-basis: 48px;
-    height: 56px;
-    border-radius: 10px;
-  }
-  svg {
-    width: 28px;
-    height: 28px;
-  }
-  .search {
-    min-height: 56px;
-    margin-top: 24px;
-    font-size: 20px;
-    padding: 14px 24px;
-    gap: 12px;
-    border-radius: 10px;
-  }
-  .ubicacion {
-    min-height: 44px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    font-size: 16px;
-  }
-  .ubicacion svg {
-    width: 20px;
-    height: 20px;
-  }
-  .mensaje-error {
-    font-size: 16px;
-  }
-  .mensaje-error svg {
-    width: 20px;
-    height: 20px;
-  }
-  .sugerencias {
-    border-radius: 10px;
-  }
-  .sugerencias button {
-    min-height: 48px;
-    padding: 10px 12px;
-    font-size: 16px;
-  }
-  .sugerencias .detalle {
-    font-size: 14px;
-  }
 }

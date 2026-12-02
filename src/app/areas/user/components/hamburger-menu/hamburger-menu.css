@@ -38,7 +38,7 @@ svg {
 }
 dialog {
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: 0 var(--trayectico-shell-gutter) 0 auto;
   margin: 0;
   width: min(77vw, 600px);
   height: 100dvh;
@@ -132,39 +132,4 @@ footer {
   font-size: 22px;
   font-weight: 700;
   cursor: default;
-}
-@media (min-width: 600px) {
-  header {
-    padding: 32px;
-  }
-  h2 {
-    font-size: 40px;
-  }
-  .user {
-    padding: 32px;
-    font-size: 30px;
-    gap: 24px;
-  }
-  .avatar {
-    flex-basis: 96px;
-    height: 96px;
-  }
-  nav {
-    padding: 16px 32px;
-  }
-  nav a {
-    min-height: 98px;
-    font-size: 32px;
-    gap: 28px;
-  }
-  svg {
-    width: 40px;
-    height: 40px;
-  }
-  footer {
-    padding: 32px;
-  }
-  .logout {
-    font-size: 32px;
-  }
 }

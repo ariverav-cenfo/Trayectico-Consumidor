@@ -11,11 +11,9 @@ p {
   font-size: 28px;
   line-height: 1.4;
 }
-@media (max-width: 600px) {
-  footer {
-    padding-top: 24px;
-  }
-  p {
-    font-size: 18px;
-  }
+footer {
+  padding-top: 24px;
+}
+p {
+  font-size: 18px;
 }

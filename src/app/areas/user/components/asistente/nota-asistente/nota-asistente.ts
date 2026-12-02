@@ -26,14 +26,12 @@ import { UiIcon } from '../../../../../shared/ui/ui-icon/ui-icon';
       font-size: 28px;
       line-height: 1.4;
     }
-    @media (max-width: 600px) {
-      aside {
-        padding: 20px 16px;
-        gap: 14px;
-      }
-      p {
-        font-size: 18px;
-      }
+    aside {
+      padding: 20px 16px;
+      gap: 14px;
+    }
+    p {
+      font-size: 18px;
     }
   `,
 })

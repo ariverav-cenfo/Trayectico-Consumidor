@@ -69,37 +69,35 @@ h1 {
   outline: 3px solid var(--color-trayectico-primary);
   outline-offset: 4px;
 }
-@media (max-width: 600px) {
-  main {
-    padding: 48px 16px 28px;
-  }
-  .error-icon {
-    width: 112px;
-    height: 112px;
-    margin-bottom: 24px;
-  }
-  .error-icon svg {
-    width: 56px;
-    height: 56px;
-  }
-  .error-code {
-    font-size: 18px;
-    margin-bottom: 22px;
-  }
-  h1 {
-    font-size: 30px;
-    margin-bottom: 24px;
-  }
-  .description {
-    font-size: 20px;
-    margin-bottom: 32px;
-  }
-  .return-link {
-    min-height: 58px;
-    font-size: 20px;
-    border-radius: 10px;
-  }
-  .desktop-break {
-    display: none;
-  }
+main {
+  padding: 48px 16px 28px;
+}
+.error-icon {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 24px;
+}
+.error-icon svg {
+  width: 56px;
+  height: 56px;
+}
+.error-code {
+  font-size: 18px;
+  margin-bottom: 22px;
+}
+h1 {
+  font-size: 30px;
+  margin-bottom: 24px;
+}
+.description {
+  font-size: 20px;
+  margin-bottom: 32px;
+}
+.return-link {
+  min-height: 58px;
+  font-size: 20px;
+  border-radius: 10px;
+}
+.desktop-break {
+  display: none;
 }

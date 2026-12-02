@@ -21,15 +21,13 @@ svg {
   display: block;
   width: 100%;
 }
-@media (max-width: 600px) {
-  figure {
-    border-radius: 10px;
-  }
-  span {
-    font-size: 18px;
-    top: 8px;
-    left: 8px;
-    padding-inline: 10px;
-    border-radius: 8px;
-  }
+figure {
+  border-radius: 10px;
+}
+span {
+  font-size: 18px;
+  top: 8px;
+  left: 8px;
+  padding-inline: 10px;
+  border-radius: 8px;
 }

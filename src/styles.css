@@ -4,3 +4,12 @@
 @theme {
   --color-trayectico-primary: #1c3a34;
 }
+
+:root {
+  --trayectico-shell-max-width: 899px;
+  --trayectico-shell-gutter: max(0px, (100% - var(--trayectico-shell-max-width)) / 2);
+}
+
+body {
+  background: #ecf2ef;
+}

@@ -44,18 +44,16 @@ button:focus-visible {
   outline: 3px solid var(--color-trayectico-primary);
   outline-offset: -4px;
 }
-@media (max-width: 600px) {
-  button {
-    min-height: 72px;
-    padding: 16px;
-    gap: 16px;
-    font-size: 20px;
-  }
-  svg {
-    width: 26px;
-    height: 26px;
-  }
-  .selected::before {
-    width: 5px;
-  }
+button {
+  min-height: 72px;
+  padding: 16px;
+  gap: 16px;
+  font-size: 20px;
+}
+svg {
+  width: 26px;
+  height: 26px;
+}
+.selected::before {
+  width: 5px;
 }

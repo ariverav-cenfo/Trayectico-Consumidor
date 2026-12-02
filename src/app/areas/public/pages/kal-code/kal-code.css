@@ -44,30 +44,28 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .contact p { display: flex; align-items: center; gap: 28px; font-size: 32px; line-height: 1.4; margin: 0; }
 .contact svg { color: var(--kal-green); flex-shrink: 0; }
 footer { margin-top: 46px; padding-top: 26px; border-top: 2px solid #cbd8d3; }
-@media (max-width: 600px) {
-  .content { padding-inline: 22px; }
-  .brand { padding-inline: 16px; min-height: 78px; font-size: 24px; gap: 8px; }
-  .brand svg { width: 28px; height: 36px; }
-  .hero { padding-block: 44px; }
-  .eyebrow { font-size: 20px; margin-bottom: 14px; }
-  h1 { font-size: 34px; margin-bottom: 20px; }
-  .intro, .product-body p { font-size: 23px; line-height: 1.45; }
-  .primary-link { min-height: 62px; padding: 12px; font-size: 23px; margin-top: 30px; border-radius: 11px; }
-  .details { padding-block: 32px; }
-  section + section { margin-top: 32px; }
-  h2 { font-size: 28px; margin-bottom: 20px; }
-  .product-name { font-size: 28px; padding: 16px 22px; }
-  .product-card, .contact { border-radius: 11px; }
-  .product-body { padding: 22px; }
-  .product-link { font-size: 20px; margin-top: 30px; margin-bottom: 16px; }
-  .services, .team { gap: 20px; }
-  li { gap: 16px; }
-  li h3 { font-size: 23px; margin-bottom: 6px; }
-  li p, footer { font-size: 20px; }
-  .service-icon, .avatar { flex-basis: 62px; height: 62px; }
-  .service-icon svg, .contact svg { width: 30px; height: 30px; }
-  .avatar { font-size: 22px; }
-  .contact { padding: 22px; }
-  .contact p { font-size: 23px; gap: 20px; }
-  footer { margin-top: 32px; padding-top: 20px; }
-}
+.content { padding-inline: 22px; }
+.brand { padding-inline: 16px; min-height: 78px; font-size: 24px; gap: 8px; }
+.brand svg { width: 28px; height: 36px; }
+.hero { padding-block: 44px; }
+.eyebrow { font-size: 20px; margin-bottom: 14px; }
+h1 { font-size: 34px; margin-bottom: 20px; }
+.intro, .product-body p { font-size: 23px; line-height: 1.45; }
+.primary-link { min-height: 62px; padding: 12px; font-size: 23px; margin-top: 30px; border-radius: 11px; }
+.details { padding-block: 32px; }
+section + section { margin-top: 32px; }
+h2 { font-size: 28px; margin-bottom: 20px; }
+.product-name { font-size: 28px; padding: 16px 22px; }
+.product-card, .contact { border-radius: 11px; }
+.product-body { padding: 22px; }
+.product-link { font-size: 20px; margin-top: 30px; margin-bottom: 16px; }
+.services, .team { gap: 20px; }
+li { gap: 16px; }
+li h3 { font-size: 23px; margin-bottom: 6px; }
+li p, footer { font-size: 20px; }
+.service-icon, .avatar { flex-basis: 62px; height: 62px; }
+.service-icon svg, .contact svg { width: 30px; height: 30px; }
+.avatar { font-size: 22px; }
+.contact { padding: 22px; }
+.contact p { font-size: 23px; gap: 20px; }
+footer { margin-top: 32px; padding-top: 20px; }

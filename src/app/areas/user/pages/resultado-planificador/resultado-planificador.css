@@ -42,26 +42,24 @@ footer {
   line-height: 1.4;
   color: #5d6e68;
 }
-@media (max-width: 600px) {
-  main {
-    padding: 36px 16px 110px;
-    gap: 24px;
-  }
-  .back {
-    font-size: 18px;
-    gap: 10px;
-  }
-  .back svg {
-    width: 24px;
-    height: 24px;
-  }
-  footer {
-    font-size: 18px;
-    padding-top: 20px;
-  }
-  .example-note {
-    font-size: 16px;
-  }
+main {
+  padding: 36px 16px 110px;
+  gap: 24px;
+}
+.back {
+  font-size: 18px;
+  gap: 10px;
+}
+.back svg {
+  width: 24px;
+  height: 24px;
+}
+footer {
+  font-size: 18px;
+  padding-top: 20px;
+}
+.example-note {
+  font-size: 16px;
 }
 
 .results-heading h1 {
@@ -104,11 +102,9 @@ footer {
   opacity: 0.65;
   cursor: wait;
 }
-@media (max-width: 600px) {
-  .results-heading h1 {
-    font-size: 32px;
-  }
-  .results-heading p {
-    font-size: 22px;
-  }
+.results-heading h1 {
+  font-size: 32px;
+}
+.results-heading p {
+  font-size: 22px;
 }

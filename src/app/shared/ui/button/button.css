@@ -53,22 +53,20 @@
   outline: 3px solid var(--color-trayectico-primary, #1c3a34);
   outline-offset: 4px;
 }
-@media (max-width: 600px) {
-  :host {
-    min-height: 58px;
-    font-size: 21px;
-    border-radius: 10px;
-    padding: 14px;
-    gap: 12px;
-  }
-  :host([data-size='medium']) {
-    min-height: 50px;
-    font-size: 18px;
-    padding: 12px 16px;
-  }
-  :host([data-size='small']) {
-    min-height: 44px;
-    font-size: 16px;
-    padding: 10px 12px;
-  }
+:host {
+  min-height: 58px;
+  font-size: 21px;
+  border-radius: 10px;
+  padding: 14px;
+  gap: 12px;
+}
+:host([data-size='medium']) {
+  min-height: 50px;
+  font-size: 18px;
+  padding: 12px 16px;
+}
+:host([data-size='small']) {
+  min-height: 44px;
+  font-size: 16px;
+  padding: 10px 12px;
 }

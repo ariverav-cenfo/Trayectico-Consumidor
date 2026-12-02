@@ -71,32 +71,30 @@ import { FormsModule } from '@angular/forms';
       font-size: 28px;
       line-height: 1.4;
     }
-    @media (max-width: 600px) {
-      form {
-        padding: 20px 16px;
-      }
-      label,
-      p {
-        font-size: 18px;
-      }
-      input {
-        height: 58px;
-        min-height: 58px;
-        font-size: 18px;
-        padding: 12px;
-        border-radius: 12px;
-      }
-      button {
-        width: 60px;
-        border-radius: 12px;
-      }
-      svg {
-        width: 32px;
-        height: 32px;
-      }
-      .compose {
-        gap: 10px;
-      }
+    form {
+      padding: 20px 16px;
+    }
+    label,
+    p {
+      font-size: 18px;
+    }
+    input {
+      height: 58px;
+      min-height: 58px;
+      font-size: 18px;
+      padding: 12px;
+      border-radius: 12px;
+    }
+    button {
+      width: 60px;
+      border-radius: 12px;
+    }
+    svg {
+      width: 32px;
+      height: 32px;
+    }
+    .compose {
+      gap: 10px;
     }
   `,
 })

@@ -14,10 +14,8 @@ import { Component, input } from '@angular/core';
       vertical-align: middle;
       font-size: 32px;
     }
-    @media (max-width: 600px) {
-      :host {
-        font-size: 22px;
-      }
+    :host {
+      font-size: 22px;
     }
     svg {
       width: 100%;

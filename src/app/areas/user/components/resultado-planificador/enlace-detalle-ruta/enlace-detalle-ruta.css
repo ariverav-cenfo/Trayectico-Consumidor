@@ -19,11 +19,9 @@ a:focus-visible {
   outline: 3px solid var(--color-trayectico-primary);
   outline-offset: 4px;
 }
-@media (max-width: 600px) {
-  a {
-    min-height: 58px;
-    padding: 14px;
-    font-size: 22px;
-    border-radius: 10px;
-  }
+a {
+  min-height: 58px;
+  padding: 14px;
+  font-size: 22px;
+  border-radius: 10px;
 }

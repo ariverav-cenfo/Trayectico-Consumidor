@@ -25,20 +25,18 @@ p {
   font-size: 28px;
   line-height: 1.25;
 }
-@media (max-width: 600px) {
-  .step {
-    gap: 16px;
-    padding-block: 16px;
-  }
-  .number {
-    flex-basis: 36px;
-    height: 36px;
-    font-size: 20px;
-  }
-  h3 {
-    font-size: 22px;
-  }
-  p {
-    font-size: 18px;
-  }
+.step {
+  gap: 16px;
+  padding-block: 16px;
+}
+.number {
+  flex-basis: 36px;
+  height: 36px;
+  font-size: 20px;
+}
+h3 {
+  font-size: 22px;
+}
+p {
+  font-size: 18px;
 }

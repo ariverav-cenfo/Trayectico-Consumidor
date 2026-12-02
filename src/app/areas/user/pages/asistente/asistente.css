@@ -15,8 +15,6 @@ main {
   padding: 32px 32px 104px;
   margin: 0;
 }
-@media (max-width: 600px) {
-  main {
-    padding: 24px 16px 64px;
-  }
+main {
+  padding: 24px 16px 64px;
 }

@@ -27,15 +27,13 @@ import { UiIcon } from '../../../../../shared/ui/ui-icon/ui-icon';
       font-size: 40px;
       margin: 0;
     }
-    @media (max-width: 600px) {
-      header {
-        min-height: 72px;
-        padding: 16px;
-        gap: 20px;
-      }
-      h1 {
-        font-size: 28px;
-      }
+    header {
+      min-height: 72px;
+      padding: 16px;
+      gap: 20px;
+    }
+    h1 {
+      font-size: 28px;
     }
   `,
 })

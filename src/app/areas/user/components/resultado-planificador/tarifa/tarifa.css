@@ -37,29 +37,27 @@ svg {
   margin-top: 16px;
   color: #5d6e68;
 }
-@media (max-width: 600px) {
-  .fare {
-    padding: 16px;
-    font-size: 18px;
-    border-radius: 10px;
-  }
-  strong {
-    font-size: 32px;
-  }
-  .payment {
-    gap: 12px;
-    padding: 16px;
-    font-size: 18px;
-    border-radius: 10px;
-  }
-  svg {
-    width: 26px;
-    height: 26px;
-  }
-  .note {
-    font-size: 18px;
-    margin-top: 12px;
-  }
+.fare {
+  padding: 16px;
+  font-size: 18px;
+  border-radius: 10px;
+}
+strong {
+  font-size: 32px;
+}
+.payment {
+  gap: 12px;
+  padding: 16px;
+  font-size: 18px;
+  border-radius: 10px;
+}
+svg {
+  width: 26px;
+  height: 26px;
+}
+.note {
+  font-size: 18px;
+  margin-top: 12px;
 }
 app-payment-method {
   display: block;

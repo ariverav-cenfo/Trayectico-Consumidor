@@ -41,20 +41,18 @@ li {
 .arrival .step-walk {
   color: var(--color-trayectico-primary);
 }
-@media (max-width: 600px) {
-  h2 {
-    font-size: 26px;
-    margin-bottom: 12px;
-  }
-  .step-walk,
-  .step-bus {
-    font-size: 17px;
-    padding-block: 16px;
-  }
-  .bus-header {
-    font-size: 19px;
-  }
-  .bus-meta {
-    font-size: 15px;
-  }
+h2 {
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+.step-walk,
+.step-bus {
+  font-size: 17px;
+  padding-block: 16px;
+}
+.bus-header {
+  font-size: 19px;
+}
+.bus-meta {
+  font-size: 15px;
 }

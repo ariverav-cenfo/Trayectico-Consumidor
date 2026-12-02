@@ -3,6 +3,8 @@
 }
 
 nav {
+  max-width: var(--trayectico-shell-max-width);
+  margin-inline: auto;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
