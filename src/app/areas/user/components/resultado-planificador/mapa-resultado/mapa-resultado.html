@@ -1,28 +1,32 @@
-<figure aria-label="Mapa de ejemplo del recorrido; no representa indicaciones reales">
-  <span>Mapa (ejemplo)</span>
-  <svg viewBox="0 0 356 220" role="img" aria-label="Recorrido ilustrativo con seis paradas">
-    <defs>
-      <pattern id="result-map-grid" width="44" height="44" patternUnits="userSpaceOnUse">
-        <path d="M44 0H0V44" fill="none" stroke="#c7d5d0" stroke-width="2" />
-      </pattern>
-    </defs>
-    <rect width="356" height="220" fill="url(#result-map-grid)" />
-    <polyline
-      [attr.points]="points()"
-      fill="none"
-      stroke="var(--color-trayectico-primary)"
-      stroke-width="5"
-      stroke-linejoin="round"
-    />
-    @for (stop of stops(); track $index) {
-      <circle
-        [attr.cx]="stop[0]"
-        [attr.cy]="stop[1]"
-        r="6.5"
-        fill="white"
-        stroke="var(--color-trayectico-primary)"
-        stroke-width="3"
-      />
+<figure [attr.aria-label]="ariaLabel()">
+  @if (mapError()) {
+    <div class="map-fallback" role="region" aria-label="Detalle paso a paso del recorrido">
+      <p class="fallback-title">Mapa no disponible sin conexión</p>
+      @if (fallbackSteps().length > 0) {
+        <ol class="fallback-list">
+          @for (step of fallbackSteps(); track $index) {
+            <li>
+              <strong>{{ step.title }}:</strong> {{ step.description }}
+            </li>
+          }
+        </ol>
+      } @else if (stops().length > 0) {
+        <ol class="fallback-list">
+          @for (stop of stops(); track stop.id) {
+            <li>{{ stop.name }}</li>
+          }
+        </ol>
+      } @else {
+        <p class="muted">Consulta la tabla de paradas a continuación.</p>
+      }
+    </div>
+  } @else {
+    <div #mapContainer class="map-canvas" role="region" [attr.aria-label]="ariaLabel()"></div>
+    @if (tieneTramosViaje()) {
+      <div class="map-legend" aria-hidden="true">
+        <span><i class="legend-line legend-line--bus"></i> Autobús</span>
+        <span><i class="legend-line legend-line--walk"></i> A pie</span>
+      </div>
     }
-  </svg>
+  }
 </figure>

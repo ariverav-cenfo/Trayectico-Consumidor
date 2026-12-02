@@ -6,7 +6,8 @@ import { ResultadoPlanificador } from './resultado-planificador';
 import { ViajeResponseDTO, TramoResponseDTO } from '../../../../interfaces/api-calculo-viaje';
 import { HistorialViajesService } from '../../../../services/historial-viajes.service';
 import { environment } from '../../../../../environments/environment';
-
+import { By } from '@angular/platform-browser';
+import { MapaResultado } from '../../components/resultado-planificador/mapa-resultado/mapa-resultado';
 
 const URL_BUSCAR =  `${environment.apiUrl}/api/rutas/buscar`;
 
@@ -31,9 +32,26 @@ const crearTramo = (
   },
   codigo_ruta: codigoRuta,
   nombre_ruta: codigoRuta ? `Ruta ${codigoRuta}` : undefined,
+  parada_abordaje:
+    tipo === 'bus'
+      ? {
+          codigo_parada: `P-${codigoRuta}-1`,
+          nombre_parada: `Parada Inicio ${codigoRuta}`,
+          lon: -84.1218642,
+          lat: 9.990397,
+        }
+      : undefined,
+  parada_descenso:
+    tipo === 'bus'
+      ? {
+          codigo_parada: `P-${codigoRuta}-2`,
+          nombre_parada: `Parada Fin ${codigoRuta}`,
+          lon: -84.115,
+          lat: 9.986,
+        }
+      : undefined,
   tarifa: tipo === 'bus' ? 250 : null,
-  acepta_pago_electronico:
-    tipo === 'bus' ? pagoElectronico : null,
+  acepta_pago_electronico: tipo === 'bus' ? pagoElectronico : null,
 });
 
 const MOCK_VIAJE: ViajeResponseDTO = {
@@ -144,9 +162,18 @@ describe('ResultadoPlanificador', () => {
 
     expect(options.length).toBe(2);
 
-    const firstPoints = element
-      .querySelector('polyline')!
-      .getAttribute('points');
+    const mapaComponent = fixture.debugElement.query(By.directive(MapaResultado))
+      .componentInstance as MapaResultado;
+
+    const firstTramos = mapaComponent.tramos();
+    const firstMarcadores = mapaComponent.marcadoresViaje();
+    expect(firstTramos).toHaveLength(4);
+    expect(firstMarcadores.map((m) => m.nombre)).toContain(
+      'Abordaje: Parada Inicio 0001 (ruta 0001)',
+    );
+    expect(firstMarcadores.map((m) => m.nombre)).toContain(
+      'Bajada: Parada Fin 0001 (ruta 0001)',
+    );
 
     expect(
       element.querySelectorAll('app-paso-a-paso .step-item'),
@@ -166,9 +193,16 @@ describe('ResultadoPlanificador', () => {
       element.querySelectorAll('app-paso-a-paso .step-item'),
     ).toHaveLength(5);
 
-    expect(
-      element.querySelector('polyline')!.getAttribute('points'),
-    ).not.toBe(firstPoints);
+    const secondTramos = mapaComponent.tramos();
+    const secondMarcadores = mapaComponent.marcadoresViaje();
+    expect(secondTramos).toHaveLength(5);
+    expect(secondTramos).not.toEqual(firstTramos);
+    expect(secondMarcadores.map((m) => m.nombre)).toContain(
+      'Abordaje: Parada Inicio 0002 (ruta 0002)',
+    );
+    expect(secondMarcadores.map((m) => m.nombre)).toContain(
+      'Abordaje: Parada Inicio 0003 (ruta 0003)',
+    );
 
     expect(element.querySelector('app-tarifa')!.textContent)
       .toContain('Acepta pago electrónico');
@@ -416,3 +450,4 @@ describe('ResultadoPlanificador', () => {
     expect(actualizar).not.toHaveBeenCalled();
   });
 });
+
