@@ -103,7 +103,7 @@ export class MapaResultado implements OnDestroy {
   private inicializarMapa(container: HTMLDivElement): void {
     const token = (environment as { mapboxToken?: string }).mapboxToken?.trim();
 
-    if (!token) {
+    if (!token || !token.startsWith('pk.') || token.includes('IngresaTu')) {
       console.error('Falta configurar environment.mapboxToken (debe iniciar con "pk.").');
       this.mapError.set(true);
       return;
