@@ -98,10 +98,10 @@ export class ResultadoPlanificador {
           destino: { lon: destinoLon, lat: destinoLat },
         })
         .subscribe({
-          next: (res) => {
-            const withIds: OpcionesViajeResponseDTO[] = res.opciones.map((op, idx) => ({
+          next:(res) => {
+            const withIds: OpcionesViajeResponseDTO[] = res.opciones.map((op, idx) =>({
               ...op,
-              id: `opcion-${idx}`,
+              id:`opcion-${idx}`,
             }));
             this.options.set(withIds);
 
@@ -109,6 +109,29 @@ export class ResultadoPlanificador {
             const initial = withIds.find((o) => o.id === preselectedId) ?? withIds[0] ?? null;
             this.selected.set(initial);
             this.cargando.set(false);
+
+            const existingTripId = snapshot.get('tripId');
+            const origin = snapshot.get('origin') ?? '';
+            const destination = snapshot.get('destination') ?? '';
+
+            if(existingTripId){
+              this.savedTripId = existingTripId;
+            } else if(initial && this.sesion.activa() && origin && destination){
+              const payload = this.construirPayloadHistorial(
+                origin,
+                destination,
+                origenLat,
+                origenLon,
+                destinoLat,
+                destinoLon,
+                initial,
+              );
+              this.history.guardar(payload).subscribe({
+                next: (guardado) =>{
+                  this.savedTripId = guardado.id;
+                },
+              });
+            }
           },
           error: (err) => {
             this.error.set(err.error?.mensaje ?? 'No se pudieron calcular las rutas.');

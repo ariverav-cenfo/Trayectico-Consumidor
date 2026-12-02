@@ -3,6 +3,7 @@ import { effect, Injectable, signal, inject } from "@angular/core";
 import { SesionService } from "./sesion.service";
 import { environment } from "../../environments/environment";
 import { ViajeGuardado } from "../interfaces/viaje-guardado";
+import { Observable, tap } from "rxjs";
 
 export interface GuardarViajeRequest{
   origin: string;
@@ -63,17 +64,15 @@ export class HistorialViajesService{
   /**
    * Guarda viajes solo si existe una sesion activa con datos reales del DTO
    */
-  guardar(payload: GuardarViajeRequest): void{
-    if(!this.sesion.activa())return;
-
-    this.http
-    .post<ViajeGuardado>(this.apiUrl, payload, {headers: this.getAuthHeaders()})
-    .subscribe({
-      next: (nuevoViaje) => {
-        this.state.update((actual) =>[nuevoViaje, ...actual].slice(0, 100));
-      },
-    });
-  }
+guardar(payload: GuardarViajeRequest): Observable<ViajeGuardado> {
+  return this.http
+    .post<ViajeGuardado>(this.apiUrl, payload, { headers: this.getAuthHeaders() })
+    .pipe(
+      tap((nuevoViaje) => {
+        this.state.update((actual) => [nuevoViaje, ...actual].slice(0, 100));
+      }),
+    );
+}
 
   actualizarOpcion(id: string, option: string, summary: string, price: string | null): void{
     if(!this.sesion.activa()) return;
@@ -100,7 +99,7 @@ export class HistorialViajesService{
     this.state.update((actual) => actual.filter((trip) => trip.id !== id));
 
     this.http
-    .delete<void>(this.apiUrl, { headers: this.getAuthHeaders() })
+    .delete<void>(`${this.apiUrl}/${id}`, { headers: this.getAuthHeaders() })
     .subscribe({
       error: () => this.state.set(previo),
     });
