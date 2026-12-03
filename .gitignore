@@ -41,6 +41,8 @@ testem.log
 __screenshots__/
 .env
 .env.*
+
+#Environment secrets
 /src/app/environments/secretos.ts
 /src/app/environments/secretos.example.ts
 
