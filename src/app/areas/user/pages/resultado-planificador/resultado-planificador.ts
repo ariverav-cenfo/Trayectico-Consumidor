@@ -269,28 +269,28 @@ export class ResultadoPlanificador {
         this.selected.set(initial);
         this.cargando.set(false);
 
-            const existingTripId = snapshot.get('tripId');
-            const origin = snapshot.get('origin') ?? '';
-            const destination = snapshot.get('destination') ?? '';
+        const existingTripId = query.get('tripId');
+        const origin = query.get('origin') ?? '';
+        const destination = query.get('destination') ?? '';
 
-            if(existingTripId){
-              this.savedTripId = existingTripId;
-            } else if(initial && this.sesion.activa() && origin && destination){
-              const payload = this.construirPayloadHistorial(
-                origin,
-                destination,
-                origenLat,
-                origenLon,
-                destinoLat,
-                destinoLon,
-                initial,
-              );
-              this.history.guardar(payload).subscribe({
-                next: (guardado) =>{
-                  this.savedTripId = guardado.id;
-                },
-              });
-            }
+        if (existingTripId) {
+          this.savedTripId = existingTripId;
+        } else if (!this.savedTripId && initial && this.sesion.activa() && origin && destination && this.solicitud) {
+          const payload = this.construirPayloadHistorial(
+            origin,
+            destination,
+            this.solicitud.origen.lat,
+            this.solicitud.origen.lon,
+            this.solicitud.destino.lat,
+            this.solicitud.destino.lon,
+            initial,
+          );
+          this.history.guardar(payload).subscribe({
+            next: (guardado) => {
+              this.savedTripId = guardado.id;
+            },
+          });
+        }
       },
       error: (err) => {
         this.error.set(err.error?.mensaje ?? 'No se pudieron calcular las rutas.');
