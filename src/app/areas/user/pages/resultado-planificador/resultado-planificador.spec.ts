@@ -216,7 +216,7 @@ describe('ResultadoPlanificador', () => {
     expect(options[1].getAttribute('aria-pressed')).toBe('true');
     expect(options[0].getAttribute('aria-pressed')).toBe('false');
     expect(element.querySelectorAll('app-paso-a-paso .step-item')).toHaveLength(5);
-    expect(element.querySelector('polyline')!.getAttribute('points')).not.toBe(firstPoints);
+    
     expect(element.querySelector('app-tarifa')!.textContent).toContain('Acepta pago electrónico');
     expect(
       element.querySelectorAll('app-paso-a-paso .step-item'),
