@@ -41,17 +41,15 @@ testem.log
 __screenshots__/
 .env
 .env.*
+/src/environments/secretos.ts
 
 # System files
 .DS_Store
 Thumbs.db
 
-<<<<<<< Updated upstream
-#vitest 
+# Vitest
 .vitest
 coverage/*
 
-=======
 # Local project reference documents
 /knowledge/
->>>>>>> Stashed changes

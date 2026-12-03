@@ -417,6 +417,14 @@ describe('MapaResultado', () => {
       expect(items[0].textContent).toContain('Terminal San José');
     });
 
+    it('muestra el respaldo cuando el token de Mapbox es el placeholder', () => {
+      envMutable.mapboxToken = 'pk.IngresaTuTokenDeMapboxAqui';
+      fixture.componentRef.setInput('stops', PARADAS_RUTA);
+      fixture.detectChanges();
+
+      expect(mapboxMocks.MapConstructor).not.toHaveBeenCalled();
+    });
+
     it('cambia al respaldo en texto si Mapbox emite error antes de completar la carga', () => {
       fixture.detectChanges();
       expect(mapboxMocks.MapConstructor).toHaveBeenCalledTimes(1);
