@@ -7,7 +7,7 @@ import { UiIcon } from '../../../../../shared/ui/ui-icon/ui-icon';
   styles: ':host { display: block; }',
 })
 export class DatosPerfil {
-  readonly name = input('[Nombre de usuario]');
-  readonly email = input('[correo@gmail.com]');
+  readonly name = input.required<string>();
+  readonly email = input.required<string>();
 }
 

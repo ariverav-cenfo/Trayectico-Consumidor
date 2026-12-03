@@ -1,7 +1,8 @@
 <main>
   <h1>Perfil</h1>
-  <p class="example">Perfil de ejemplo. La cuenta de Google aún no está conectada.</p>
-  <app-resumen-perfil /><app-datos-perfil /><app-acciones-perfil />
+  <app-resumen-perfil [name]="nombre()" [email]="correo()" [initials]="iniciales()" [rol]="rol()" />
+  <app-datos-perfil [name]="nombre()" [email]="correo()" />
+  <app-acciones-perfil />
   <p class="muted" style="margin-top: auto; padding-top: 100px">
     Trayectico solo guarda su nombre, su correo, su foto y su historial de viajes.
   </p>

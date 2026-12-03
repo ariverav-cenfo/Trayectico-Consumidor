@@ -54,6 +54,11 @@ export class SesionService {
   readonly activa = computed(() => this.sesion() !== null);
   /** Indica si la sesión activa es de un administrador. */
   readonly esAdmin = computed(() => this.sesion()?.usuario.rol === 'ADMIN');
+  /** Nombre de la cuenta de Google del usuario activo, o null si no hay sesión. */
+  readonly nombre = computed(() => {
+    const token = this.sesion()?.token;
+    return token ? leerNombre(token) : null;
+  });
   /** Aviso pendiente de que la sesión se cerró, o null si no hay aviso. */
   readonly mensajeCierre = this.mensajeCierreActual.asReadonly();
 
@@ -276,5 +281,24 @@ function leerExpiracion(token: string): number {
     return typeof exp === 'number' ? exp * 1000 : 0;
   } catch {
     return 0;
+  }
+}
+
+/**
+ * Lee el nombre de la cuenta de Google desde el id_token.
+ * Solo sirve para mostrarlo; el Servidor es el que valida el token.
+ * @param token id_token de Google
+ * @returns el nombre, o null si el token no lo trae
+ */
+function leerNombre(token: string): string | null {
+  try {
+    const contenido = token.split('.')[1] ?? '';
+    const base64 = contenido.replace(/-/g, '+').replace(/_/g, '/');
+    const relleno = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const bytes = Uint8Array.from(atob(relleno), (c) => c.charCodeAt(0));
+    const { name } = JSON.parse(new TextDecoder().decode(bytes)) as { name?: unknown };
+    return typeof name === 'string' ? name : null;
+  } catch {
+    return null;
   }
 }
