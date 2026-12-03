@@ -1,11 +1,15 @@
 <div class="stack">
   <div>
     <label for="ramal-ruta">Ramal</label>
-    <select id="ramal-ruta" [(ngModel)]="ramal" (ngModelChange)="emit()">
-      <option value="" disabled>Seleccione una opción</option>
-      <!-- Iteramos dinámicamente sobre los ramales que vienen del JSON -->
-      @for (ramalItem of $any(route())?.ramales ?? []; track ramalItem.codigo_ramal) {
-        <option [value]="ramalItem.codigo_ramal">
+    <select id="ramal-ruta" [ngModel]="ramal()" (ngModelChange)="onRamalChange($event)">
+      @if (!ramales().length) {
+        <option value="" disabled selected>Seleccione una opción</option>
+      }
+      @for (ramalItem of ramales(); track ramalItem.codigo_ramal) {
+        <option
+          [value]="ramalItem.codigo_ramal"
+          [selected]="'' + ramalItem.codigo_ramal === ramal()"
+        >
           {{ ramalItem.nombre_ramal }}
         </option>
       }
@@ -19,8 +23,8 @@
           type="radio"
           name="sentido"
           value="1-2"
-          [(ngModel)]="sentidoRecorrido"
-          (ngModelChange)="emit()"
+          [ngModel]="sentidoRecorrido()"
+          (ngModelChange)="onSentidoChange($event)"
         />Sentido 1-2
       </label>
       <label>
@@ -28,8 +32,8 @@
           type="radio"
           name="sentido"
           value="2-1"
-          [(ngModel)]="sentidoRecorrido"
-          (ngModelChange)="emit()"
+          [ngModel]="sentidoRecorrido()"
+          (ngModelChange)="onSentidoChange($event)"
         />Sentido 2-1
       </label>
     </div>

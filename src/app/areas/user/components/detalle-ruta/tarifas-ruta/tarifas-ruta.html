@@ -1,15 +1,16 @@
 <section>
-  <h2>Tarifas</h2>
+  <h2>Tarifas y medios de pago</h2>
   <p class="muted" style="margin-bottom: 12px">Tarifa regular según ARESEP, en colones.</p>
   <div class="table-wrap">
     <table>
       <caption class="sr-only">
-        Tarifa de cada ramal de la ruta {{ route().codigo_ruta }}
+        Tarifa y medio de pago de cada ramal de la ruta {{ route().codigo_ruta }}
       </caption>
       <thead>
       <tr>
         <th scope="col">Ramal</th>
         <th scope="col">Tarifa</th>
+        <th scope="col">Medio de pago</th>
       </tr>
       </thead>
       <tbody>
@@ -26,10 +27,17 @@
           <span class="muted">Tarifa no disponible</span>
           }
         </td>
+        <td>
+          @if (medioDePago(ramal.acepta_pago_electronico); as medio) {
+          {{ medio }}
+          } @else {
+          <span class="muted">Medio de pago no disponible</span>
+          }
+        </td>
       </tr>
       } @empty {
       <tr>
-        <td colspan="2" class="muted">Tarifa no disponible</td>
+        <td colspan="3" class="muted">Tarifa y medio de pago no disponibles</td>
       </tr>
       }
       </tbody>
@@ -40,4 +48,7 @@
     La tarifa de viaje completo es la más alta del ramal; puede pagar menos según dónde suba y baje.
   </p>
   }
+  <p class="muted" style="margin-top: 12px">
+    Trayectico no procesa pagos ni pide datos bancarios; solo informa la tarifa y el medio de pago.
+  </p>
 </section>

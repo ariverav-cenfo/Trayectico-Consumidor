@@ -86,23 +86,27 @@ describe('Demo application services', () => {
     expect(tripOptions2[0].steps[0].title).not.toBe('changed');
   });
 
-  it('reverses the selected ramal without changing the outbound stops', async () => {
+  it('fetches a route by code and returns undefined on 404 or null', async () => {
     const transport = TestBed.inject(RutaService);
 
-    const outbound = await firstValueFrom(
-      transport.obtenerParadas('0003', { ramal: 'alterno', sentidoRecorrido: '1-2' }),
-    );
-    const inbound = await firstValueFrom(
-      transport.obtenerParadas('0003', { ramal: 'alterno', sentidoRecorrido: '2-1' }),
-    );
+    // Caso 1: código null no hace petición HTTP
+    expect(await firstValueFrom(transport.obtenerRuta(null))).toBeUndefined();
+    httpMock.expectNone((req) => req.url.includes('/api/rutas'));
 
-    expect(outbound).toHaveLength(6);
-    expect(inbound.map((stop) => stop.id)).toEqual(outbound.map((stop) => stop.id).reverse());
+    // Caso 2: ruta existente
+    const promiseRuta = firstValueFrom(transport.obtenerRuta('0003'));
+    httpMock
+      .expectOne((req) => req.url.endsWith('/api/rutas/0003'))
+      .flush({ codigo_ruta: '0003', nombre_ruta: 'Ruta 3', ramales: [] });
+    const ruta = await promiseRuta;
+    expect(ruta?.codigo_ruta).toBe('0003');
 
-    const paradas = await firstValueFrom(
-      transport.obtenerParadas('0003', { ramal: '', sentidoRecorrido: '1-2' }),
-    );
-    expect(paradas).toHaveLength(8);
+    // Caso 3: ruta inexistente (404 -> undefined)
+    const promise404 = firstValueFrom(transport.obtenerRuta('9999'));
+    httpMock
+      .expectOne((req) => req.url.endsWith('/api/rutas/9999'))
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    expect(await promise404).toBeUndefined();
   });
 
   it('uses the requested route for demo fares and handles missing routes', async () => {

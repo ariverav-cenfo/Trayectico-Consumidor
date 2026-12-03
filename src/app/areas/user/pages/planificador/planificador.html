@@ -1,6 +1,12 @@
 <main>
   <h1>Planificar viaje</h1>
-  <app-origen-destino [initialSearch]="selected()" (search)="search($event)" />
+  <app-asistente-planificador (search)="interpretAssistantSearch($event)" />
+
+  <app-origen-destino
+    [initialSearch]="selected()"
+    [aiSearch]="assistantSearch()"
+    (search)="search($event)"
+  />
 
   <app-busquedas-recientes [searches]="searches()" [selected]="selected()" (choose)="select($event)" />
   <footer>

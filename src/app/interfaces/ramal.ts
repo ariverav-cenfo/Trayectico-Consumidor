@@ -8,5 +8,10 @@ export interface Ramal {
   nombre_ramal: string;
   /** Tarifa del ramal según ARESEP, o `null` si no hay una tarifa validada. */
   tarifa: TarifaRamal | null;
+  /**
+   * `true` si el ramal acepta pago electrónico además de efectivo, `false` si solo acepta
+   * efectivo, o `null` si el medio de pago no está registrado.
+   */
+  acepta_pago_electronico: boolean | null;
   recorridos: Recorrido[];
 }

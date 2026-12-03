@@ -1,3 +1,6 @@
+// interfaces/recorrido.ts
+import type { GeometriaLineStringDto, ParadaRecorridoDto } from './parada-ruta';
+
 /** Sentido de un recorrido según el CTP: de la terminal 1 a la 2, o al revés. */
 export type SentidoRecorrido = '1-2' | '2-1';
 
@@ -8,4 +11,6 @@ export interface Recorrido {
   sentido_recorrido: SentidoRecorrido;
   /** Indica si el recorrido está habilitado. */
   activo: boolean;
+  paradas?: ParadaRecorridoDto[];
+  geometria?: GeometriaLineStringDto | null;
 }
