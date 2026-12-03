@@ -41,12 +41,13 @@ testem.log
 __screenshots__/
 .env
 .env.*
+/src/environments/secretos.ts
 
 # System files
 .DS_Store
 Thumbs.db
 
-#vitest 
+# Vitest
 .vitest
 coverage/*
 
