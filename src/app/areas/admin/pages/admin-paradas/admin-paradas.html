@@ -9,9 +9,9 @@
     <input type="search" class="search-input" placeholder="Buscar por identificador o nombre..."
       aria-label="Buscar paradas" [value]="filtro()" (input)="onBuscar($event)" />
     <div class="filter-group" role="group" aria-label="Filtrar por estado">
-      <button type="button" [class.active]="estadoFiltro() === 'todas'" [attr.aria-pressed]="estadoFiltro() === 'todas'" (click)="estadoFiltro.set('todas')">Todas ({{ paradas().length }})</button>
-      <button type="button" [class.active]="estadoFiltro() === 'activas'" [attr.aria-pressed]="estadoFiltro() === 'activas'" (click)="estadoFiltro.set('activas')">Activas</button>
-      <button type="button" [class.active]="estadoFiltro() === 'inactivas'" [attr.aria-pressed]="estadoFiltro() === 'inactivas'" (click)="estadoFiltro.set('inactivas')">Inactivas</button>
+      <button type="button" [class.active]="estadoFiltro() === 'todas'" [attr.aria-pressed]="estadoFiltro() === 'todas'" (click)="filtrarPorEstado('todas')">Todas ({{ paradas().length }})</button>
+      <button type="button" [class.active]="estadoFiltro() === 'activas'" [attr.aria-pressed]="estadoFiltro() === 'activas'" (click)="filtrarPorEstado('activas')">Activas</button>
+      <button type="button" [class.active]="estadoFiltro() === 'inactivas'" [attr.aria-pressed]="estadoFiltro() === 'inactivas'" (click)="filtrarPorEstado('inactivas')">Inactivas</button>
     </div>
   </section>
 
@@ -29,7 +29,7 @@
       <table class="paradas-table">
         <thead><tr><th scope="col">Identificador</th><th scope="col">Nombre</th><th scope="col">Coordenadas</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
         <tbody>
-          @for (parada of paradasFiltradas(); track parada.id) {
+          @for (parada of paradasVisibles(); track parada.id) {
             <tr [class.row-inactive]="parada.activa === false">
               <td class="code-cell">{{ parada.id }}</td>
               <td>{{ parada.name }}</td>
@@ -53,5 +53,14 @@
         </tbody>
       </table>
     </div>
+    @if (totalPaginas() > 1) {
+      <nav class="pagination" aria-label="Páginas de paradas">
+        <button type="button" [disabled]="paginaActual() === 1"
+          (click)="cambiarPagina(paginaActual() - 1)">Anterior</button>
+        <span role="status">Página {{ paginaActual() }} de {{ totalPaginas() }}</span>
+        <button type="button" [disabled]="paginaActual() === totalPaginas()"
+          (click)="cambiarPagina(paginaActual() + 1)">Siguiente</button>
+      </nav>
+    }
   }
 </main>

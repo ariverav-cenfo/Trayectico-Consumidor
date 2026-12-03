@@ -1,7 +1,9 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { ParadaRuta } from '../../../../interfaces/parada-ruta';
 import { ParadasAdminService } from '../../../../services/paradas-admin.service';
+
+type FiltroEstado = 'todas' | 'activas' | 'inactivas';
 
 @Component({
   imports: [RouterLink],
@@ -14,7 +16,7 @@ export class AdminParadas implements OnInit {
 
   readonly paradas = signal<ParadaRuta[]>([]);
   readonly filtro = signal('');
-  readonly estadoFiltro = signal<'todas' | 'activas' | 'inactivas'>('todas');
+  readonly estadoFiltro = signal<FiltroEstado>('todas');
   readonly cargando = signal(true);
   readonly error = signal('');
   readonly mensaje = signal('');
@@ -32,6 +34,19 @@ export class AdminParadas implements OnInit {
         (estado === 'inactivas' && parada.activa === false);
       return coincideTexto && coincideEstado;
     });
+  });
+
+  private readonly paradasPorPagina = 20;
+  readonly totalPaginas = computed(() =>
+    Math.max(1, Math.ceil(this.paradasFiltradas().length / this.paradasPorPagina)),
+  );
+  readonly paginaActual = linkedSignal<number, number>({
+    source: this.totalPaginas,
+    computation: (total, anterior) => Math.min(anterior?.value ?? 1, total),
+  });
+  readonly paradasVisibles = computed(() => {
+    const inicio = (this.paginaActual() - 1) * this.paradasPorPagina;
+    return this.paradasFiltradas().slice(inicio, inicio + this.paradasPorPagina);
   });
 
   ngOnInit(): void {
@@ -55,6 +70,16 @@ export class AdminParadas implements OnInit {
 
   onBuscar(event: Event): void {
     this.filtro.set((event.target as HTMLInputElement).value);
+    this.paginaActual.set(1);
+  }
+
+  filtrarPorEstado(estado: FiltroEstado): void {
+    this.estadoFiltro.set(estado);
+    this.paginaActual.set(1);
+  }
+
+  cambiarPagina(pagina: number): void {
+    this.paginaActual.set(Math.max(1, Math.min(pagina, this.totalPaginas())));
   }
 
   cambiarEstado(parada: ParadaRuta): void {
