@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { LogoutButton } from '../../../../shared/ui/logout-button/logout-button';
 import { RouterLink } from '@angular/router';
+import { LogoutButton } from '../../../../shared/ui/logout-button/logout-button';
 
 @Component({
   imports: [LogoutButton, RouterLink],
@@ -8,4 +8,4 @@ import { RouterLink } from '@angular/router';
   styleUrl: './admin-panel.css',
   templateUrl: './admin-panel.html',
 })
-export class AdminPanel {}
+export class AdminPanel { }

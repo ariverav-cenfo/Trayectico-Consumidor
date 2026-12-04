@@ -28,9 +28,7 @@ describe('Area navigation', () => {
     ['/admin/rutas', 'Habilita o deshabilita rutas'],
     ['/admin/rutas/nueva', 'admin-formulario-ruta works!'],
     ['/admin/rutas/1', 'admin-formulario-ruta works!'],
-    ['/admin/paradas', 'admin-paradas works!'],
-    ['/admin/paradas/nueva', 'admin-formulario-parada works!'],
-    ['/admin/paradas/1', 'admin-formulario-parada works!'],
+    ['/admin/paradas', 'Gestión de Paradas'],
     ['/admin/avisos', 'admin-avisos works!'],
     ['/admin/avisos/nuevo', 'admin-formulario-aviso works!'],
     ['/admin/avisos/1', 'admin-formulario-aviso works!'],
@@ -70,7 +68,7 @@ describe('Area navigation', () => {
     expect(harness.routeNativeElement?.querySelector('app-navigation-bar')).toBeNull();
   });
 
-  it.each(['/no-existe', '/admin/no-existe', '/login', '/registro', '/recuperar'])(
+  it.each(['/no-existe', '/admin/no-existe', '/admin/paradas/nueva', '/admin/paradas/1', '/login', '/registro', '/recuperar'])(
     'shows the public not-found page for %s',
     async (url) => {
       const harness = await RouterTestingHarness.create();
