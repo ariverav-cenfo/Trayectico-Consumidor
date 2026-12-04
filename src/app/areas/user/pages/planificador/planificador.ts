@@ -71,12 +71,10 @@ export class Planificador {
     const search = this.selected();
     if (search) {
       const { origin, destination, coordenadas } = search;
-      const tripId = this.history.guardar(origin, destination, 'direct');
       void this.router.navigate(['/planificar/resultado'], {
         queryParams: {
           origin,
           destination,
-          tripId,
           ...(coordenadas && {
             origen_lat: coordenadas.origen.lat,
             origen_lon: coordenadas.origen.lon,

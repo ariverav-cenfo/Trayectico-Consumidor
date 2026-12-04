@@ -13,8 +13,9 @@ import {
 import { PasoAPaso } from '../../components/resultado-planificador/paso-a-paso/paso-a-paso';
 import { Tarifa } from '../../components/resultado-planificador/tarifa/tarifa';
 import { EnlaceDetalleRuta } from '../../components/resultado-planificador/enlace-detalle-ruta/enlace-detalle-ruta';
-import { HistorialViajesService } from '../../../../services/historial-viajes.service';
+import { GuardarViajeRequest, HistorialViajesService } from '../../../../services/historial-viajes.service';
 import { AiMessage } from '../../../../shared/ui/ai-message/ai-message';
+import { SesionService } from '../../../../services/sesion.service';
 
 const PARAMS_BUSQUEDA = [
   'origin',
@@ -47,6 +48,8 @@ export class ResultadoPlanificador {
   protected readonly cargando = signal<boolean>(false);
   protected readonly error = signal<string | null>(null);
   private solicitud: ViajeRequestDTO | null = null;
+  private readonly sesion = inject(SesionService);
+  private savedTripId: string | null = null;
 
   protected readonly paramsCambiarBusqueda = computed(() => {
     const params = this.params();
@@ -254,10 +257,10 @@ export class ResultadoPlanificador {
     this.error.set(null);
     this.cargando.set(true);
     this.calculoViajeService.buscarViaje(this.solicitud).subscribe({
-      next: (res) => {
-        const withIds: OpcionesViajeResponseDTO[] = res.opciones.map((op, idx) => ({
+      next:(res) => {
+        const withIds: OpcionesViajeResponseDTO[] = res.opciones.map((op, idx) =>({
           ...op,
-          id: `opcion-${idx}`,
+          id:`opcion-${idx}`,
         }));
         this.options.set(withIds);
 
@@ -265,6 +268,29 @@ export class ResultadoPlanificador {
         const initial = withIds.find((o) => o.id === preselectedId) ?? withIds[0] ?? null;
         this.selected.set(initial);
         this.cargando.set(false);
+
+        const existingTripId = query.get('tripId');
+        const origin = query.get('origin') ?? '';
+        const destination = query.get('destination') ?? '';
+
+        if (existingTripId) {
+          this.savedTripId = existingTripId;
+        } else if (!this.savedTripId && initial && this.sesion.activa() && origin && destination && this.solicitud) {
+          const payload = this.construirPayloadHistorial(
+            origin,
+            destination,
+            this.solicitud.origen.lat,
+            this.solicitud.origen.lon,
+            this.solicitud.destino.lat,
+            this.solicitud.destino.lon,
+            initial,
+          );
+          this.history.guardar(payload).subscribe({
+            next: (guardado) => {
+              this.savedTripId = guardado.id;
+            },
+          });
+        }
       },
       error: (err) => {
         this.error.set(err.error?.mensaje ?? 'No se pudieron calcular las rutas.');
@@ -273,11 +299,58 @@ export class ResultadoPlanificador {
     });
   }
 
-  protected choose(option: OpcionesViajeResponseDTO) {
-    this.selected.set(option);
-    const id = this.params().get('tripId');
-    if (id) {
-      this.history.actualizarOpcion(id, option.id);
-    }
+ private construirPayloadHistorial(
+  origin: string,
+  destination: string,
+  origenLat: number,
+  origenLon: number,
+  destinoLat: number,
+  destinoLon: number,
+  opcion: OpcionesViajeResponseDTO,
+): GuardarViajeRequest {
+  const rutas = opcion.tramos
+    .filter((t) => t.tipo === 'bus' && t.codigo_ruta)
+    .map((t) => t.codigo_ruta);
+
+  const summary = rutas.length > 0 ? `Ruta ${rutas.join(' → ')}` : 'Caminata directa';
+  const price =
+    opcion.costo_total !== null && opcion.costo_total !== undefined
+      ? `₡${opcion.costo_total.toFixed(2)}`
+      : null;
+
+  return {
+    origin,
+    destination,
+    origenLat,
+    origenLon,
+    destinoLat,
+    destinoLon,
+    option: opcion.transbordos > 0 ? 'transfer' : 'direct',
+    summary,
+    price,
+  };
+}
+
+protected choose(option: OpcionesViajeResponseDTO) {
+  this.selected.set(option);
+  if (this.savedTripId && this.sesion.activa()) {
+    const rutas = option.tramos
+      .filter((t) => t.tipo === 'bus' && t.codigo_ruta)
+      .map((t) => t.codigo_ruta);
+    const summary = rutas.length > 0 ? `Ruta ${rutas.join(' → ')}` : 'Caminata directa';
+    const price =
+      option.costo_total !== null && option.costo_total !== undefined
+        ? `₡${option.costo_total.toFixed(2)}`
+        : null;
+
+    this.history.actualizarOpcion(
+      this.savedTripId,
+      option.transbordos > 0 ? 'transfer' : 'direct',
+      summary,
+      price,
+    );
   }
+}
+
+
 }
