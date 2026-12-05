@@ -231,3 +231,25 @@ footer {
     transform: none;
   }
 }
+
+/* Botón de cerrar sesión del administrador */
+:host ::ng-deep app-logout-button button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  gap: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+:host ::ng-deep app-logout-button svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin: 0;
+  align-self: center;
+}
