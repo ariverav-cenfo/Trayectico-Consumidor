@@ -204,7 +204,7 @@ describe('ResultadoPlanificador', () => {
 
     expect(
       element.querySelectorAll('app-paso-a-paso .step-item'),
-    ).toHaveLength(4);
+    ).toHaveLength(MOCK_VIAJE.opciones[0].tramos.length + 1);
 
     expect(options[0].getAttribute('aria-pressed')).toBe('true');
 
@@ -220,7 +220,7 @@ describe('ResultadoPlanificador', () => {
     expect(element.querySelector('app-tarifa')!.textContent).toContain('Acepta pago electrónico');
     expect(
       element.querySelectorAll('app-paso-a-paso .step-item'),
-    ).toHaveLength(5);
+    ).toHaveLength(MOCK_VIAJE.opciones[1].tramos.length + 1);
 
     const secondTramos = mapaComponent.tramos();
     const secondMarcadores = mapaComponent.marcadoresViaje();

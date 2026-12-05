@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CalculoViajeService } from '../../../../services/calculo-viaje.service';
@@ -15,6 +15,8 @@ import { Tarifa } from '../../components/resultado-planificador/tarifa/tarifa';
 import { EnlaceDetalleRuta } from '../../components/resultado-planificador/enlace-detalle-ruta/enlace-detalle-ruta';
 import { GuardarViajeRequest, HistorialViajesService } from '../../../../services/historial-viajes.service';
 import { AiMessage } from '../../../../shared/ui/ai-message/ai-message';
+import { RutaService } from '../../../../services/ruta.service';
+import { forkJoin, map } from 'rxjs';
 import { SesionService } from '../../../../services/sesion.service';
 
 const PARAMS_BUSQUEDA = [
@@ -38,6 +40,8 @@ export class ResultadoPlanificador {
   private readonly route = inject(ActivatedRoute);
   private readonly history = inject(HistorialViajesService);
   private readonly calculoViajeService = inject(CalculoViajeService);
+  private readonly rutaService = inject(RutaService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly params = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
@@ -47,6 +51,11 @@ export class ResultadoPlanificador {
   protected readonly selected = signal<OpcionesViajeResponseDTO | null>(null);
   protected readonly cargando = signal<boolean>(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly rutaDesactivada = signal(false);
+  protected readonly recalculando = signal(false);
+  private validacionTimer?: ReturnType<typeof setInterval>;
+  private validacionSecuencia = 0;
+  /** Última búsqueda enviada; se reusa en "Reintentar". Es null si faltan coordenadas. */
   private solicitud: ViajeRequestDTO | null = null;
   private readonly sesion = inject(SesionService);
   private savedTripId: string | null = null;
@@ -116,8 +125,8 @@ export class ResultadoPlanificador {
 
       const coordAbordaje: [number, number] | undefined =
         tramo.parada_abordaje &&
-        Number.isFinite(tramo.parada_abordaje.lon) &&
-        Number.isFinite(tramo.parada_abordaje.lat)
+          Number.isFinite(tramo.parada_abordaje.lon) &&
+          Number.isFinite(tramo.parada_abordaje.lat)
           ? [tramo.parada_abordaje.lon, tramo.parada_abordaje.lat]
           : coords[0];
 
@@ -134,8 +143,8 @@ export class ResultadoPlanificador {
 
       const coordDescenso: [number, number] | undefined =
         tramo.parada_descenso &&
-        Number.isFinite(tramo.parada_descenso.lon) &&
-        Number.isFinite(tramo.parada_descenso.lat)
+          Number.isFinite(tramo.parada_descenso.lon) &&
+          Number.isFinite(tramo.parada_descenso.lat)
           ? [tramo.parada_descenso.lon, tramo.parada_descenso.lat]
           : coords.length > 1
             ? coords[coords.length - 1]
@@ -245,6 +254,7 @@ export class ResultadoPlanificador {
     } else {
       this.error.set('Faltan las coordenadas de origen o destino.');
     }
+    this.destroyRef.onDestroy(this.limpiarValidacion);
   }
 
   protected puedeReintentar(): boolean {
@@ -253,20 +263,29 @@ export class ResultadoPlanificador {
 
   protected buscar() {
     if (!this.solicitud) return;
+
     const query = this.route.snapshot.queryParamMap;
     this.error.set(null);
     this.cargando.set(true);
+
     this.calculoViajeService.buscarViaje(this.solicitud).subscribe({
-      next:(res) => {
-        const withIds: OpcionesViajeResponseDTO[] = res.opciones.map((op, idx) =>({
+      next: (res) => {
+        const opciones: OpcionesViajeResponseDTO[] = res.opciones.map((op, index) => ({
           ...op,
-          id:`opcion-${idx}`,
+          id: `opcion-${index}`,
         }));
-        this.options.set(withIds);
+
+        this.options.set(opciones);
 
         const preselectedId = query.get('option');
-        const initial = withIds.find((o) => o.id === preselectedId) ?? withIds[0] ?? null;
+        const initial =
+          opciones.find((opcion) => opcion.id === preselectedId) ??
+          opciones[0] ??
+          null;
+
         this.selected.set(initial);
+        this.rutaDesactivada.set(false);
+        this.validarDisponibilidad(initial);
         this.cargando.set(false);
 
         const existingTripId = query.get('tripId');
@@ -275,7 +294,14 @@ export class ResultadoPlanificador {
 
         if (existingTripId) {
           this.savedTripId = existingTripId;
-        } else if (!this.savedTripId && initial && this.sesion.activa() && origin && destination && this.solicitud) {
+        } else if (
+          !this.savedTripId &&
+          initial &&
+          this.sesion.activa() &&
+          origin &&
+          destination &&
+          this.solicitud
+        ) {
           const payload = this.construirPayloadHistorial(
             origin,
             destination,
@@ -285,12 +311,17 @@ export class ResultadoPlanificador {
             this.solicitud.destino.lon,
             initial,
           );
+
           this.history.guardar(payload).subscribe({
             next: (guardado) => {
               this.savedTripId = guardado.id;
             },
           });
         }
+
+        this.validacionTimer ??= setInterval(() => {
+          this.validarDisponibilidad(this.selected());
+        }, 30_000);
       },
       error: (err) => {
         this.error.set(err.error?.mensaje ?? 'No se pudieron calcular las rutas.');
@@ -299,58 +330,162 @@ export class ResultadoPlanificador {
     });
   }
 
- private construirPayloadHistorial(
-  origin: string,
-  destination: string,
-  origenLat: number,
-  origenLon: number,
-  destinoLat: number,
-  destinoLon: number,
-  opcion: OpcionesViajeResponseDTO,
-): GuardarViajeRequest {
-  const rutas = opcion.tramos
-    .filter((t) => t.tipo === 'bus' && t.codigo_ruta)
-    .map((t) => t.codigo_ruta);
+  private construirPayloadHistorial(
+    origin: string,
+    destination: string,
+    origenLat: number,
+    origenLon: number,
+    destinoLat: number,
+    destinoLon: number,
+    opcion: OpcionesViajeResponseDTO,
+  ): GuardarViajeRequest {
+    const rutas = opcion.tramos
+      .filter((tramo) => tramo.tipo === 'bus' && tramo.codigo_ruta)
+      .map((tramo) => tramo.codigo_ruta);
 
-  const summary = rutas.length > 0 ? `Ruta ${rutas.join(' → ')}` : 'Caminata directa';
-  const price =
-    opcion.costo_total !== null && opcion.costo_total !== undefined
-      ? `₡${opcion.costo_total.toFixed(2)}`
-      : null;
+    const summary = rutas.length > 0
+      ? `Ruta ${rutas.join(' → ')}`
+      : 'Caminata directa';
 
-  return {
-    origin,
-    destination,
-    origenLat,
-    origenLon,
-    destinoLat,
-    destinoLon,
-    option: opcion.transbordos > 0 ? 'transfer' : 'direct',
-    summary,
-    price,
-  };
-}
-
-protected choose(option: OpcionesViajeResponseDTO) {
-  this.selected.set(option);
-  if (this.savedTripId && this.sesion.activa()) {
-    const rutas = option.tramos
-      .filter((t) => t.tipo === 'bus' && t.codigo_ruta)
-      .map((t) => t.codigo_ruta);
-    const summary = rutas.length > 0 ? `Ruta ${rutas.join(' → ')}` : 'Caminata directa';
     const price =
-      option.costo_total !== null && option.costo_total !== undefined
-        ? `₡${option.costo_total.toFixed(2)}`
+      opcion.costo_total !== null && opcion.costo_total !== undefined
+        ? `₡${opcion.costo_total.toFixed(2)}`
         : null;
 
-    this.history.actualizarOpcion(
-      this.savedTripId,
-      option.transbordos > 0 ? 'transfer' : 'direct',
+    return {
+      origin,
+      destination,
+      origenLat,
+      origenLon,
+      destinoLat,
+      destinoLon,
+      option: opcion.transbordos > 0 ? 'transfer' : 'direct',
       summary,
       price,
-    );
+    };
   }
-}
 
+  protected choose(option: OpcionesViajeResponseDTO) {
+    this.selected.set(option);
+    this.rutaDesactivada.set(false);
+    this.validarDisponibilidad(option);
 
+    if (this.savedTripId && this.sesion.activa()) {
+      const rutas = option.tramos
+        .filter((tramo) => tramo.tipo === 'bus' && tramo.codigo_ruta)
+        .map((tramo) => tramo.codigo_ruta);
+
+      const summary = rutas.length > 0
+        ? `Ruta ${rutas.join(' → ')}`
+        : 'Caminata directa';
+
+      const price =
+        option.costo_total !== null && option.costo_total !== undefined
+          ? `₡${option.costo_total.toFixed(2)}`
+          : null;
+
+      this.history.actualizarOpcion(
+        this.savedTripId,
+        option.transbordos > 0 ? 'transfer' : 'direct',
+        summary,
+        price,
+      );
+    }
+  }
+
+  protected recalcular(): void {
+    const params = this.params();
+
+    const leer = (nombre: string) => {
+      const value = params.get(nombre);
+      return value === null || value.trim() === '' ? NaN : Number(value);
+    };
+
+    const origenLat = leer('origen_lat');
+    const origenLon = leer('origen_lon');
+    const destinoLat = leer('destino_lat');
+    const destinoLon = leer('destino_lon');
+
+    if (![origenLat, origenLon, destinoLat, destinoLon].every(Number.isFinite)) {
+      return;
+    }
+
+    this.recalculando.set(true);
+    this.error.set(null);
+    this.rutaDesactivada.set(false);
+
+    this.calculoViajeService.buscarViaje({
+      origen: { lat: origenLat, lon: origenLon },
+      destino: { lat: destinoLat, lon: destinoLon },
+    }).subscribe({
+      next: (res) => {
+        const opciones = res.opciones.map((opcion, index) => ({
+          ...opcion,
+          id: `opcion-${index}`,
+        }));
+
+        this.options.set(opciones);
+        this.selected.set(opciones[0] ?? null);
+        this.validarDisponibilidad(opciones[0] ?? null);
+        this.recalculando.set(false);
+      },
+      error: (err) => {
+        this.error.set(err.error?.mensaje ?? 'No se pudieron recalcular las rutas.');
+        this.recalculando.set(false);
+      },
+    });
+  }
+
+  private validarDisponibilidad(option: OpcionesViajeResponseDTO | null): void {
+    const secuencia = ++this.validacionSecuencia;
+
+    if (!option) return;
+
+    const recorridos = new Map<string, string>();
+
+    for (const tramo of option.tramos) {
+      if (tramo.tipo === 'bus' && tramo.codigo_ruta && tramo.codigo_recorrido) {
+        recorridos.set(
+          `${tramo.codigo_ruta}:${tramo.codigo_recorrido}`,
+          tramo.codigo_ruta,
+        );
+      }
+    }
+
+    if (recorridos.size === 0) return;
+
+    const checks = [...recorridos.entries()].map(([key, codigoRuta]) => {
+      const codigoRecorrido = key.slice(codigoRuta.length + 1);
+
+      return this.rutaService.obtenerRuta(codigoRuta).pipe(
+        map((ruta) =>
+          ruta?.ramales.some((ramal) =>
+            ramal.recorridos.some(
+              (recorrido) =>
+                recorrido.codigo_recorrido === codigoRecorrido &&
+                recorrido.activo,
+            ),
+          ) ?? false,
+        ),
+      );
+    });
+
+    forkJoin(checks).subscribe({
+      next: (estados) => {
+        if (
+          secuencia === this.validacionSecuencia &&
+          this.selected()?.id === option.id
+        ) {
+          this.rutaDesactivada.set(estados.some((activo) => !activo));
+        }
+      },
+      error: () => undefined,
+    });
+  }
+
+  private readonly limpiarValidacion = (): void => {
+    if (this.validacionTimer) {
+      clearInterval(this.validacionTimer);
+    }
+  };
 }
