@@ -5,3 +5,97 @@
 @theme {
   --color-trayectico-primary: #1c3a34;
 }
+
+:root {
+  --app-max-width: 899px;
+  --app-outer-background: #ecf2ef;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--app-outer-background);
+}
+
+app-root {
+  display: block;
+  min-height: 100dvh;
+  background: white;
+}
+
+@media (min-width: 1200px) {
+  app-root {
+    width: min(100%, var(--app-max-width));
+    margin-inline: auto;
+  }
+}
+
+/* Encabezado compartido de administración */
+
+.admin-header {
+  background: var(--color-trayectico-primary);
+  color: white;
+}
+
+.admin-header .header-content {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-header .brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: white;
+  text-decoration: none;
+}
+
+.admin-header .logo {
+  font-size: 28px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-header .logo span {
+  color: #f8b739;
+}
+
+.admin-header .brand-divider {
+  width: 1px;
+  height: 28px;
+  background: rgb(255 255 255 / 30%);
+}
+
+.admin-header .brand-label {
+  font-size: 14px;
+  color: #d3e1db;
+}
+
+@media (max-width: 600px) {
+  .admin-header .header-content {
+    padding: 16px;
+  }
+
+  .admin-header .logo {
+    font-size: 24px;
+  }
+
+  .admin-header .brand {
+    gap: 10px;
+  }
+
+  .admin-header .brand-label {
+    font-size: 12px;
+  }
+}

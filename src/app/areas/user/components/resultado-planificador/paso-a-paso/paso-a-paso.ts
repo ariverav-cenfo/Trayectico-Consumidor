@@ -11,6 +11,7 @@ const COLONES = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'C
 })
 export class PasoAPaso {
   readonly steps = input.required<TramoResponseDTO[]>();
+  readonly destination = input('tu destino');
 
   /**
    * Da formato de colones a la tarifa de un tramo.

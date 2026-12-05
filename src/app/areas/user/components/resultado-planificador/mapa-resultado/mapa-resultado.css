@@ -6,6 +6,7 @@ figure {
   overflow: hidden;
   margin: 0;
 }
+
 span {
   position: absolute;
   top: 16px;
@@ -17,14 +18,17 @@ span {
   padding: 2px 16px;
   font-size: 28px;
 }
+
 svg {
   display: block;
   width: 100%;
 }
+
 @media (max-width: 600px) {
   figure {
     border-radius: 10px;
   }
+
   span {
     font-size: 18px;
     top: 8px;
@@ -127,5 +131,58 @@ svg {
 
   .map-canvas {
     height: 260px;
+  }
+}
+
+/* Adaptación responsive */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+figure {
+  border-width: 1px;
+  border-radius: 10px;
+}
+
+figure>span {
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+
+.map-canvas {
+  height: 360px;
+}
+
+.map-legend {
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  font-size: 12px;
+}
+
+.map-fallback {
+  padding: 14px 16px;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .map-canvas {
+    height: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  .map-canvas {
+    height: 260px;
+  }
+
+  .map-legend {
+    font-size: 11px;
   }
 }

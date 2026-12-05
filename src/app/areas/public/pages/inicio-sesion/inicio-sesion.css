@@ -3,6 +3,7 @@
   flex-direction: column;
   min-height: 100dvh;
 }
+
 main {
   display: flex;
   flex: 1;
@@ -14,6 +15,7 @@ main {
   margin-inline: auto;
   padding: 72px 32px 48px;
 }
+
 .back-link {
   display: inline-flex;
   align-items: center;
@@ -24,6 +26,7 @@ main {
   text-decoration: none;
   margin-bottom: 56px;
 }
+
 .back-link svg {
   width: 40px;
   height: 40px;
@@ -33,53 +36,101 @@ main {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
 h1 {
   font-size: 48px;
   font-weight: 700;
   line-height: 1.2;
   margin-bottom: 24px;
 }
+
 .intro {
   color: #5d6e68;
   font-size: 32px;
   line-height: 1.5;
   margin-bottom: 36px;
 }
+
 .account-note,
 footer {
   color: #5d6e68;
   font-size: 28px;
   line-height: 1.4;
 }
+
 .account-note {
   margin-top: 32px;
 }
+
 @media (max-width: 600px) {
   main {
     padding: 36px 16px 28px;
   }
+
   .back-link {
     font-size: 18px;
     gap: 10px;
     margin-bottom: 36px;
   }
+
   .back-link svg {
     width: 26px;
     height: 26px;
   }
+
   h1 {
     font-size: 30px;
     margin-bottom: 20px;
   }
+
   .intro {
     font-size: 20px;
     margin-bottom: 24px;
   }
+
   .account-note,
   footer {
     font-size: 18px;
   }
+
   .account-note {
     margin-top: 24px;
+  }
+}
+
+@media (min-width: 601px) {
+  main {
+    padding: 36px 32px 28px;
+    gap: 40px;
+  }
+
+  .back-link {
+    font-size: 16px;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .back-link svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  h1 {
+    font-size: 34px;
+    margin-bottom: 16px;
+  }
+
+  .intro {
+    font-size: 18px;
+    margin-bottom: 24px;
+  }
+
+  .account-note {
+    font-size: 16px;
+    margin-top: 24px;
+  }
+
+  footer {
+    font-size: 14px;
   }
 }

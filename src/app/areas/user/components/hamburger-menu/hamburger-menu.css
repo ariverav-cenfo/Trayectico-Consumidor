@@ -1,9 +1,11 @@
 :host {
   display: block;
 }
+
 button {
   cursor: pointer;
 }
+
 .install-app {
   width: 100%;
   min-height: 48px;
@@ -15,10 +17,12 @@ button {
   font-size: 18px;
   font-weight: 700;
 }
+
 .install-app:focus-visible {
   outline: 3px solid #307b67;
   outline-offset: 4px;
 }
+
 svg {
   width: 32px;
   height: 32px;
@@ -29,6 +33,7 @@ svg {
   stroke-linejoin: round;
   flex-shrink: 0;
 }
+
 .menu-trigger {
   color: white;
   display: grid;
@@ -36,6 +41,7 @@ svg {
   width: 44px;
   height: 44px;
 }
+
 dialog {
   position: fixed;
   inset: 0 0 0 auto;
@@ -49,14 +55,17 @@ dialog {
   background: white;
   color: #202724;
 }
+
 dialog::backdrop {
   background: rgb(22 35 30 / 58%);
 }
+
 .drawer {
   display: flex;
   flex-direction: column;
   min-height: 100%;
 }
+
 header {
   display: flex;
   align-items: center;
@@ -65,16 +74,19 @@ header {
   background: var(--color-trayectico-primary);
   color: white;
 }
+
 h2 {
   font-size: 28px;
   font-weight: 700;
 }
+
 header button {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
 }
+
 .user {
   display: flex;
   align-items: center;
@@ -83,6 +95,7 @@ header button {
   border-bottom: 1px solid #c7d5d0;
   font-size: 20px;
 }
+
 .avatar {
   display: grid;
   place-items: center;
@@ -94,11 +107,13 @@ header button {
   color: var(--color-trayectico-primary);
   font-weight: 700;
 }
+
 nav {
   display: grid;
   padding: 16px 20px;
   gap: 6px;
 }
+
 nav a {
   display: flex;
   align-items: center;
@@ -107,18 +122,22 @@ nav a {
   font-size: 22px;
   text-decoration: none;
 }
+
 nav svg {
   color: var(--color-trayectico-primary);
 }
+
 nav a:hover {
   background: #ecf2ef;
 }
+
 footer {
   margin-top: auto;
   border-top: 1px solid #c7d5d0;
   padding: 20px;
   padding-bottom: max(20px, env(safe-area-inset-bottom));
 }
+
 .logout {
   display: flex;
   align-items: center;
@@ -133,38 +152,80 @@ footer {
   font-weight: 700;
   cursor: default;
 }
-@media (min-width: 600px) {
+
+@media (min-width: 601px) {
+  dialog {
+    position: fixed;
+    inset: 0 max(0px, calc((100% - 100cqw) / 2)) 0 auto;
+    width: 340px;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
   header {
-    padding: 32px;
+    padding: 16px 20px;
   }
+
   h2 {
-    font-size: 40px;
+    font-size: 24px;
   }
+
+  header button {
+    width: 36px;
+    height: 36px;
+  }
+
   .user {
-    padding: 32px;
-    font-size: 30px;
-    gap: 24px;
+    padding: 20px;
+    font-size: 18px;
+    gap: 14px;
   }
+
+  .user strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .avatar {
-    flex-basis: 96px;
-    height: 96px;
+    flex-basis: 52px;
+    height: 52px;
+    font-size: 20px;
   }
+
   nav {
-    padding: 16px 32px;
+    padding: 12px;
+    gap: 4px;
   }
+
   nav a {
-    min-height: 98px;
-    font-size: 32px;
-    gap: 28px;
+    min-height: 48px;
+    font-size: 18px;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
   }
+
   svg {
-    width: 40px;
-    height: 40px;
+    width: 24px;
+    height: 24px;
   }
+
   footer {
-    padding: 32px;
+    padding: 20px;
   }
-  .logout {
-    font-size: 32px;
+
+  .install-app {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+  }
+}
+
+@media (min-width: 1153px) {
+  dialog {
+    right: calc((100vw - 1152px) / 2);
   }
 }

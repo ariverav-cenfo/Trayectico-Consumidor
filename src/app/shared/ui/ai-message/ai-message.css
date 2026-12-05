@@ -12,6 +12,7 @@ a {
   background: white;
   color: var(--color-trayectico-primary);
 }
+
 svg {
   width: 36px;
   height: 36px;
@@ -20,21 +21,46 @@ svg {
   stroke-width: 2;
   stroke-linejoin: round;
 }
+
 a:hover {
   background: #ecf2ef;
 }
+
 a:focus-visible {
   outline: 3px solid var(--color-trayectico-primary);
   outline-offset: 4px;
 }
+
 @media (max-width: 600px) {
   a {
     width: 60px;
     height: 60px;
     right: 16px;
   }
+
   svg {
     width: 28px;
     height: 28px;
+  }
+}
+
+@media (min-width: 1200px) {
+  a {
+    right: max(16px, calc((100vw - var(--app-max-width)) / 2 + 16px));
+  }
+}
+
+@media (min-width: 601px) {
+  a {
+    width: 52px;
+    height: 52px;
+    border-width: 2px;
+    right: max(24px, calc((100vw - 900px) / 2 + 24px));
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
   }
 }
