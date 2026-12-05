@@ -1,3 +1,12 @@
+<header class="admin-header">
+  <div class="header-content">
+    <a routerLink="/admin" class="brand">
+      <span class="logo">Trayec<span>Tico</span></span>
+      <span class="brand-divider"></span>
+      <span class="brand-label">Administración</span>
+    </a>
+  </div>
+</header>
 <main class="gestion-container">
   <header class="page-header">
     <a routerLink="/admin" class="back-link">← Volver al panel</a>
@@ -9,58 +18,73 @@
     <input type="search" class="search-input" placeholder="Buscar por identificador o nombre..."
       aria-label="Buscar paradas" [value]="filtro()" (input)="onBuscar($event)" />
     <div class="filter-group" role="group" aria-label="Filtrar por estado">
-      <button type="button" [class.active]="estadoFiltro() === 'todas'" [attr.aria-pressed]="estadoFiltro() === 'todas'" (click)="filtrarPorEstado('todas')">Todas ({{ paradas().length }})</button>
-      <button type="button" [class.active]="estadoFiltro() === 'activas'" [attr.aria-pressed]="estadoFiltro() === 'activas'" (click)="filtrarPorEstado('activas')">Activas</button>
-      <button type="button" [class.active]="estadoFiltro() === 'inactivas'" [attr.aria-pressed]="estadoFiltro() === 'inactivas'" (click)="filtrarPorEstado('inactivas')">Inactivas</button>
+      <button type="button" [class.active]="estadoFiltro() === 'todas'" [attr.aria-pressed]="estadoFiltro() === 'todas'"
+        (click)="filtrarPorEstado('todas')">Todas ({{ paradas().length }})</button>
+      <button type="button" [class.active]="estadoFiltro() === 'activas'"
+        [attr.aria-pressed]="estadoFiltro() === 'activas'" (click)="filtrarPorEstado('activas')">Activas</button>
+      <button type="button" [class.active]="estadoFiltro() === 'inactivas'"
+        [attr.aria-pressed]="estadoFiltro() === 'inactivas'" (click)="filtrarPorEstado('inactivas')">Inactivas</button>
     </div>
   </section>
 
   @if (mensaje()) { <p class="alert-success" role="status">{{ mensaje() }}</p> }
   @if (error()) {
-    <div class="alert-error" role="alert">
-      <span>{{ error() }}</span>
-      <button type="button" (click)="cargarParadas()">Reintentar</button>
-    </div>
+  <div class="alert-error" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" (click)="cargarParadas()">Reintentar</button>
+  </div>
   }
   @if (cargando()) {
-    <div class="loading-state" role="status">Cargando paradas...</div>
+  <div class="loading-state" role="status">Cargando paradas...</div>
   } @else if (!error()) {
-    <div class="table-wrapper">
-      <table class="paradas-table">
-        <thead><tr><th scope="col">Identificador</th><th scope="col">Nombre</th><th scope="col">Coordenadas</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
-        <tbody>
-          @for (parada of paradasVisibles(); track parada.id) {
-            <tr [class.row-inactive]="parada.activa === false">
-              <td class="code-cell">{{ parada.id }}</td>
-              <td>{{ parada.name }}</td>
-              <td>
-                @if (parada.latitud != null && parada.longitud != null) {
-                  {{ parada.latitud }}, {{ parada.longitud }}
-                } @else { <span class="muted">Sin coordenadas</span> }
-              </td>
-              <td><span class="badge" [class.badge-active]="parada.activa === true" [class.badge-inactive]="parada.activa === false">
-                {{ parada.activa === true ? 'Activa' : parada.activa === false ? 'Inactiva' : 'Sin estado' }}
-              </span></td>
-              <td><button class="btn-toggle" type="button" [class.btn-disable]="parada.activa === true"
-                [class.btn-enable]="parada.activa === false" [disabled]="actualizandoId() !== null || parada.activa == null"
-                (click)="cambiarEstado(parada)">
-                {{ actualizandoId() === parada.id ? 'Guardando...' : parada.activa === true ? 'Deshabilitar' : 'Habilitar' }}
-              </button></td>
-            </tr>
-          } @empty {
-            <tr><td colspan="5" class="empty-state">No se encontraron paradas con los filtros actuales.</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    @if (totalPaginas() > 1) {
-      <nav class="pagination" aria-label="Páginas de paradas">
-        <button type="button" [disabled]="paginaActual() === 1"
-          (click)="cambiarPagina(paginaActual() - 1)">Anterior</button>
-        <span role="status">Página {{ paginaActual() }} de {{ totalPaginas() }}</span>
-        <button type="button" [disabled]="paginaActual() === totalPaginas()"
-          (click)="cambiarPagina(paginaActual() + 1)">Siguiente</button>
-      </nav>
-    }
+  <div class="table-wrapper">
+    <table class="paradas-table">
+      <thead>
+        <tr>
+          <th scope="col">Identificador</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Coordenadas</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (parada of paradasVisibles(); track parada.id) {
+        <tr [class.row-inactive]="parada.activa === false">
+          <td class="code-cell">{{ parada.id }}</td>
+          <td>{{ parada.name }}</td>
+          <td>
+            @if (parada.latitud != null && parada.longitud != null) {
+            {{ parada.latitud }}, {{ parada.longitud }}
+            } @else { <span class="muted">Sin coordenadas</span> }
+          </td>
+          <td><span class="badge" [class.badge-active]="parada.activa === true"
+              [class.badge-inactive]="parada.activa === false">
+              {{ parada.activa === true ? 'Activa' : parada.activa === false ? 'Inactiva' : 'Sin estado' }}
+            </span></td>
+          <td><button class="btn-toggle" type="button" [class.btn-disable]="parada.activa === true"
+              [class.btn-enable]="parada.activa === false"
+              [disabled]="actualizandoId() !== null || parada.activa == null" (click)="cambiarEstado(parada)">
+              {{ actualizandoId() === parada.id ? 'Guardando...' : parada.activa === true ? 'Deshabilitar' : 'Habilitar'
+              }}
+            </button></td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="5" class="empty-state">No se encontraron paradas con los filtros actuales.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (totalPaginas() > 1) {
+  <nav class="pagination" aria-label="Páginas de paradas">
+    <button type="button" [disabled]="paginaActual() === 1"
+      (click)="cambiarPagina(paginaActual() - 1)">Anterior</button>
+    <span role="status">Página {{ paginaActual() }} de {{ totalPaginas() }}</span>
+    <button type="button" [disabled]="paginaActual() === totalPaginas()"
+      (click)="cambiarPagina(paginaActual() + 1)">Siguiente</button>
+  </nav>
+  }
   }
 </main>

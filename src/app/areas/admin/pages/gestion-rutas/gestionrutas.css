@@ -1,5 +1,5 @@
-:host{
-    display: block;
+:host {
+  display: block;
 }
 
 .gestion-container {
@@ -215,4 +215,59 @@
   text-align: center;
   padding: 32px;
   color: #5d6e68;
+}
+
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: #f5f7f6;
+}
+
+.gestion-container {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 32px 32px 48px;
+}
+
+.page-header h1 {
+  color: var(--color-trayectico-primary);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #52796b;
+}
+
+.subtitle {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #5d6e68;
+}
+
+.table-wrapper {
+  background: white;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.search-input {
+  background: white;
+}
+
+@media (max-width: 600px) {
+  .gestion-container {
+    padding: 24px 16px 40px;
+  }
+
+  .page-header h1 {
+    font-size: 26px;
+  }
 }
