@@ -1,15 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter, Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
+
 import { ResultadoPlanificador } from './resultado-planificador';
-import { ViajeResponseDTO, TramoResponseDTO } from '../../../../interfaces/api-calculo-viaje';
 import { HistorialViajesService } from '../../../../services/historial-viajes.service';
+import { SesionService } from '../../../../services/sesion.service';
 import { environment } from '../../../../../environments/environment';
 import { By } from '@angular/platform-browser';
-import { MapaResultado } from '../../components/resultado-planificador/mapa-resultado/mapa-resultado';
+import { MapaResultado } from '../../components/resultado-planificador/mapa-resultado/mapa-resultado';import { TramoResponseDTO, ViajeResponseDTO } from '../../../../interfaces/api-calculo-viaje';
 
-const URL_BUSCAR =  `${environment.apiUrl}/api/rutas/buscar`;
+const URL_BUSCAR = `${environment.apiUrl}/api/rutas/buscar`;
 
 const COORDS =
   'origen_lat=9.990397&origen_lon=-84.1218642' +
@@ -86,16 +90,51 @@ describe('ResultadoPlanificador', () => {
   let component: ResultadoPlanificador;
   let fixture: ComponentFixture<ResultadoPlanificador>;
   let httpMock: HttpTestingController;
+  let sesionActiva: ReturnType<typeof signal<boolean>>;
+  let guardarSpy: ReturnType<typeof vi.fn>;
+  let actualizarSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    sesionActiva = signal(false);
+    guardarSpy = vi.fn().mockReturnValue(
+      of({
+        id: 'nuevo-trip-123',
+        origin: 'Hospital',
+        destination: 'Paseo',
+        origenLat: 9.990397,
+        origenLon: -84.1218642,
+        destinoLat: 9.9849782,
+        destinoLon: -84.1113713,
+        option: 'direct',
+        summary: 'Ruta 0001 → 0001',
+        price: '₡250.00',
+        savedAt: '2026-12-02T20:00:00Z',
+      }),
+    );
+    actualizarSpy = vi.fn();
+
     await TestBed.configureTestingModule({
       imports: [ResultadoPlanificador],
       providers: [
-        provideRouter([
-          { path: '', component: ResultadoPlanificador },
-        ]),
+        provideRouter([{ path: '', component: ResultadoPlanificador }]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        {
+          provide: SesionService,
+          useValue: {
+            activa: sesionActiva.asReadonly(),
+            token: () => (sesionActiva() ? 'fake-google-token' : null),
+          },
+        },
+        {
+          provide: HistorialViajesService,
+          useValue: {
+            trips: signal([]).asReadonly(),
+            cargando: signal(false).asReadonly(),
+            guardar: guardarSpy,
+            actualizarOpcion: actualizarSpy,
+          },
+        },
       ],
     }).compileComponents();
 
@@ -112,9 +151,7 @@ describe('ResultadoPlanificador', () => {
     fixture.detectChanges();
 
     const req = httpMock.expectOne(URL_BUSCAR);
-
     expect(req.request.method).toBe('POST');
-
     req.flush(MOCK_VIAJE);
 
     await fixture.whenStable();
@@ -134,20 +171,13 @@ describe('ResultadoPlanificador', () => {
     return otro;
   }
 
-  async function estabilizar(
-    f: ComponentFixture<ResultadoPlanificador>,
-  ) {
+  async function estabilizar(f: ComponentFixture<ResultadoPlanificador>) {
     await f.whenStable();
     f.detectChanges();
   }
 
-  const leerError = (
-    f: ComponentFixture<ResultadoPlanificador>,
-  ) =>
-    (f.componentInstance as unknown as {
-      error: () => string | null;
-    }).error();
-
+  const leerError = (f: ComponentFixture<ResultadoPlanificador>) =>
+    (f.componentInstance as unknown as { error: () => string | null }).error();
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -156,10 +186,7 @@ describe('ResultadoPlanificador', () => {
   it('updates the map, steps and payment when selecting another option', async () => {
     const element = fixture.nativeElement as HTMLElement;
 
-    const options = element.querySelectorAll<HTMLButtonElement>(
-      'app-resultados button',
-    );
-
+    const options = element.querySelectorAll<HTMLButtonElement>('app-resultados button');
     expect(options.length).toBe(2);
 
     const mapaComponent = fixture.debugElement.query(By.directive(MapaResultado))
@@ -188,7 +215,9 @@ describe('ResultadoPlanificador', () => {
 
     expect(options[1].getAttribute('aria-pressed')).toBe('true');
     expect(options[0].getAttribute('aria-pressed')).toBe('false');
-
+    expect(element.querySelectorAll('app-paso-a-paso .step-item')).toHaveLength(5);
+    
+    expect(element.querySelector('app-tarifa')!.textContent).toContain('Acepta pago electrónico');
     expect(
       element.querySelectorAll('app-paso-a-paso .step-item'),
     ).toHaveLength(MOCK_VIAJE.opciones[1].tramos.length + 1);
@@ -246,18 +275,16 @@ describe('ResultadoPlanificador', () => {
           transbordos: 0,
           distancia_caminando_metros: 100,
           costo_total: 250,
-          tramos: [
-            crearTramo('caminata'),
-            crearTramo('bus', '0004'),
-          ],
+          tramos: [crearTramo('caminata'), crearTramo('bus', '0004')],
         },
       ],
     } satisfies ViajeResponseDTO);
 
     await estabilizar(otro);
 
-    expect(otro.nativeElement.querySelector('app-tarifa').textContent)
-      .toContain('Información de pago no disponible');
+    expect(otro.nativeElement.querySelector('app-tarifa').textContent).toContain(
+      'Información de pago no disponible',
+    );
   });
 
   it('muestra el mensaje del backend cuando falla la búsqueda', async () => {
@@ -265,10 +292,7 @@ describe('ResultadoPlanificador', () => {
 
     httpMock
       .expectOne(URL_BUSCAR)
-      .flush(
-        { mensaje: 'Fuera de cobertura' },
-        { status: 500, statusText: 'Server Error' },
-      );
+      .flush({ mensaje: 'Fuera de cobertura' }, { status: 500, statusText: 'Server Error' });
 
     await estabilizar(otro);
 
@@ -367,87 +391,88 @@ describe('ResultadoPlanificador', () => {
 
     httpMock
       .expectOne(URL_BUSCAR)
-      .flush(
-        null,
-        { status: 500, statusText: 'Server Error' },
-      );
+      .flush(null, { status: 500, statusText: 'Server Error' });
 
     await estabilizar(otro);
 
-    expect(leerError(otro)).toBe(
-      'No se pudieron calcular las rutas.',
-    );
+    expect(leerError(otro)).toBe('No se pudieron calcular las rutas.');
   });
 
   it.each([
     ['sin coordenadas', 'origin=A&destination=B'],
-    [
-      'valor vacío',
-      'origen_lat=&origen_lon=-84&destino_lat=9&destino_lon=-84',
-    ],
-    [
-      'valor no numérico',
-      'origen_lat=abc&origen_lon=-84&destino_lat=9&destino_lon=-84',
-    ],
-    [
-      'falta una coordenada',
-      'origen_lat=9.99&origen_lon=-84.12&destino_lat=9.98',
-    ],
-  ])(
-    'no consulta el servicio y muestra error (%s)',
-    async (_caso, query) => {
-      const otro = await crearOtro(query);
-
-      await estabilizar(otro);
-
-      httpMock.expectNone(URL_BUSCAR);
-
-      expect(leerError(otro)).toBe(
-        'Faltan las coordenadas de origen o destino.',
-      );
-    },
-  );
-
-  it('actualiza el historial al elegir una opción cuando hay tripId', async () => {
-    const actualizar = vi
-      .spyOn(
-        TestBed.inject(HistorialViajesService),
-        'actualizarOpcion',
-      )
-      .mockImplementation(() => undefined as never);
-
-    const otro = await crearOtro(`tripId=abc&${COORDS}`);
-
-    httpMock.expectOne(URL_BUSCAR).flush(MOCK_VIAJE);
+    ['valor vacío', 'origen_lat=&origen_lon=-84&destino_lat=9&destino_lon=-84'],
+    ['valor no numérico', 'origen_lat=abc&origen_lon=-84&destino_lat=9&destino_lon=-84'],
+    ['falta una coordenada', 'origen_lat=9.99&origen_lon=-84.12&destino_lat=9.98'],
+  ])('no consulta el servicio y muestra error (%s)', async (_caso, query) => {
+    const otro = await crearOtro(query);
 
     await estabilizar(otro);
 
-    otro.nativeElement
-      .querySelectorAll('app-resultados button')[1]
-      .click();
+    httpMock.expectNone(URL_BUSCAR);
 
-    expect(actualizar).toHaveBeenCalledWith('abc', 'opcion-1');
+    expect(leerError(otro)).toBe('Faltan las coordenadas de origen o destino.');
   });
 
-  it('no toca el historial al elegir una opción sin tripId', async () => {
-    const actualizar = vi
-      .spyOn(
-        TestBed.inject(HistorialViajesService),
-        'actualizarOpcion',
-      )
-      .mockImplementation(() => undefined as never);
+  it('guarda el viaje en el historial al recibir resultados si el usuario está autenticado y no hay tripId', async () => {
+    sesionActiva.set(true);
 
-    const otro = await crearOtro(COORDS);
-
+    const otro = await crearOtro(`origin=Hospital&destination=Paseo&${COORDS}`);
     httpMock.expectOne(URL_BUSCAR).flush(MOCK_VIAJE);
-
     await estabilizar(otro);
 
-    otro.nativeElement
-      .querySelectorAll('app-resultados button')[1]
-      .click();
+    expect(guardarSpy).toHaveBeenCalledWith({
+      origin: 'Hospital',
+      destination: 'Paseo',
+      origenLat: 9.990397,
+      origenLon: -84.1218642,
+      destinoLat: 9.9849782,
+      destinoLon: -84.1113713,
+      option: 'direct',
+      summary: 'Ruta 0001 → 0001',
+      price: '₡250.00',
+    });
 
-    expect(actualizar).not.toHaveBeenCalled();
+    otro.nativeElement.querySelectorAll('app-resultados button')[1].click();
+
+    expect(actualizarSpy).toHaveBeenCalledWith(
+      'nuevo-trip-123',
+      'transfer',
+      'Ruta 0002 → 0003',
+      '₡500.00',
+    );
+  });
+
+  it('no guarda un duplicado cuando ya viene tripId en la URL y actualiza el existente al cambiar opción', async () => {
+    sesionActiva.set(true);
+
+    const otro = await crearOtro(`origin=Hospital&destination=Paseo&tripId=abc&${COORDS}`);
+    httpMock.expectOne(URL_BUSCAR).flush(MOCK_VIAJE);
+    await estabilizar(otro);
+
+    expect(guardarSpy).not.toHaveBeenCalled();
+
+    otro.nativeElement.querySelectorAll('app-resultados button')[1].click();
+
+    expect(actualizarSpy).toHaveBeenCalledWith(
+      'abc',
+      'transfer',
+      'Ruta 0002 → 0003',
+      '₡500.00',
+    );
+  });
+
+  it('no guarda ni actualiza el historial cuando el usuario no ha iniciado sesión', async () => {
+    sesionActiva.set(false);
+
+    const otro = await crearOtro(`origin=Hospital&destination=Paseo&tripId=abc&${COORDS}`);
+    httpMock.expectOne(URL_BUSCAR).flush(MOCK_VIAJE);
+    await estabilizar(otro);
+
+    expect(guardarSpy).not.toHaveBeenCalled();
+
+    otro.nativeElement.querySelectorAll('app-resultados button')[1].click();
+
+    expect(actualizarSpy).not.toHaveBeenCalled();
   });
 });
 

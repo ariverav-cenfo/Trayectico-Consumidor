@@ -241,45 +241,4 @@ describe('User page interactions', () => {
     expect(element.textContent).toContain('No hay avisos');
   });
 
-  it('requires explicit confirmation to clear history and persists the empty history', async () => {
-    TestBed.configureTestingModule({
-      imports: [Historial],
-      providers: [
-        provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
-    });
-    const fixture = TestBed.createComponent(Historial);
-    await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    const dialog = element.querySelector<HTMLDialogElement>('dialog')!;
-    dialog.showModal = vi.fn();
-    dialog.close = vi.fn();
-    const store = TestBed.inject(HistorialViajesService);
-    const clearButton = element.querySelector<HTMLButtonElement>('app-acciones-historial [data-variant="danger"]')!;
-    clearButton.click();
-    expect(dialog.showModal).toHaveBeenCalledOnce();
-    expect(store.trips()).toHaveLength(3);
-    dialog.querySelector<HTMLButtonElement>('[appButton]')!.click();
-    expect(store.trips()).toHaveLength(3);
-    clearButton.click();
-    dialog.querySelector<HTMLButtonElement>('[data-variant="danger"]')!.click();
-    await fixture.whenStable();
-    expect(store.trips()).toHaveLength(0);
-    expect(element.textContent).toContain('Todavía no tiene viajes guardados');
-    expect(new HistorialViajesService().trips()).toEqual([]);
-  });
-
-  it('saves newest trips first, updates the selected option and removes individual trips', () => {
-    const store = new HistorialViajesService();
-    store.limpiar();
-    const first = store.guardar('San José', 'Heredia', 'direct');
-    const second = store.guardar('Heredia', 'Alajuela', 'transfer');
-    expect(store.trips().map(trip => trip.id)).toEqual([second, first]);
-    store.actualizarOpcion(first, 'transfer');
-    expect(store.trips()[1].option).toBe('transfer');
-    store.eliminar(second);
-    expect(new HistorialViajesService().trips().map(trip => trip.id)).toEqual([first]);
-  });
 });

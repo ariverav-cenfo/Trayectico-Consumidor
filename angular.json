@@ -20,10 +20,8 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
+              { "glob": "**/*", "input": "public" },
+              { "glob": "mapbox-gl-csp-worker.js", "input": "node_modules/mapbox-gl/dist", "output": "/" }
             ],
             "styles": ["src/styles.css"]
           },
@@ -61,7 +59,7 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "allowedHosts": ["unruffled-murkiness-drainable.ngrok-free.dev"],
+            "allowedHosts": [".ngrok-free.dev"],
             "proxyConfig": "proxy.conf.json"
           },
           "configurations": {

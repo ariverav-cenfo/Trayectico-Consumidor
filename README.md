@@ -101,6 +101,9 @@ cd Trayectico-Consumidor
 ```bash
 npm install
 ```
+### 3.1. Configurar el token de Mapbox
+
+Copiar `src/environments/secretos.example.ts` como `secretos.ts` y poner su token `pk.` de Mapbox. Ese archivo no se sube al repo. Sin él, el proyecto no compila.
 
 ## 4. Levantar el proyecto
 
