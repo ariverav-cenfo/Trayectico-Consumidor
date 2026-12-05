@@ -72,9 +72,50 @@ main {
 }
 
 .error-message,
-main>p {
+main > p {
   font-size: 15px;
   line-height: 1.5;
+}
+
+/* Aviso de ruta no disponible */
+.route-unavailable {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 2px solid #b54708;
+  border-radius: 10px;
+  color: #7a2e0e;
+  background: #fff4e5;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.route-unavailable p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.route-unavailable button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  background: var(--color-trayectico-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.route-unavailable button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.route-unavailable button:focus-visible {
+  outline: 3px solid var(--color-trayectico-primary);
+  outline-offset: 3px;
 }
 
 app-resultados,
@@ -118,5 +159,13 @@ footer {
 
   .back {
     font-size: 14px;
+  }
+
+  .route-unavailable {
+    padding: 12px;
+  }
+
+  .route-unavailable button {
+    width: 100%;
   }
 }
