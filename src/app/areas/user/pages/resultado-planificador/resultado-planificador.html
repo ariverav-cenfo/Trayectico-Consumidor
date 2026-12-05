@@ -3,7 +3,7 @@
     class="back"
     routerLink="/planificar"
     [queryParams]="paramsCambiarBusqueda()"
-    ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" /></svg>Cambiar búsqueda</a
+  ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" /></svg>Cambiar búsqueda</a
   >
   <header class="results-heading">
     <h1>Resultados</h1>
@@ -14,17 +14,22 @@
 
   @if (cargando()) {
     <p role="status">Buscando opciones de viaje...</p>
-  }@else if (error()) {
-    <p role="alert" class="error-message">{{error()}}</p>
-  }@else if (selected(); as currentOption) {
+  } @else if (error()) {
+    <p role="alert" class="error-message">{{ error() }}</p>
+    @if (puedeReintentar()) {
+      <button type="button" class="retry" (click)="buscar()">Reintentar</button>
+    }
+  } @else if (selected(); as currentOption) {
     <app-resultados
-     [options]="options()"
-     [selectedId]="currentOption.id"
-     (choose)="choose($event)"
+      [options]="options()"
+      [selectedId]="currentOption.id"
+      (choose)="choose($event)"
     />
+
     @if (error()) {
       <p role="alert" class="error-message">{{ error() }}</p>
     }
+
     @if (rutaDesactivada()) {
       <section class="route-unavailable" role="alert">
         <p>Una ruta de esta opción dejó de estar activa. Recalcula el viaje para ver opciones actualizadas.</p>
@@ -33,14 +38,26 @@
         </button>
       </section>
     }
-    <app-mapa-resultado [points]="PuntosSeleccion()" />
+
+    <app-mapa-resultado
+      [tramos]="tramosSeleccion()"
+      [marcadoresViaje]="marcadoresSeleccion()"
+      [fallbackSteps]="pasosRespaldoSeleccion()"
+    />
+
     <app-paso-a-paso
       [steps]="currentOption.tramos"
       [destination]="params().get('destination') || 'tu destino'"
     />
-    <app-tarifa [price]="tarifaSeleccion()" [payment]="MetodoSeleccion()" />
+
+    <app-tarifa
+      [price]="tarifaSeleccion()"
+      [payment]="MetodoSeleccion()"
+      [nota]="notaTarifa()"
+    />
+
     <app-enlace-detalle-ruta [routeId]="IdRutaPrimaria()" />
-  }@else {
+  } @else {
     <p>No se encontraron rutas disponibles para el viaje deseado</p>
   }
 

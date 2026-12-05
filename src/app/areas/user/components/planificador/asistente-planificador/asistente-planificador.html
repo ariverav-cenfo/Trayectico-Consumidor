@@ -1,0 +1,84 @@
+<section class="asistente">
+  <label for="txtSolicitud">Describa su viaje</label>
+
+  <form (ngSubmit)="interpretar()">
+    <div class="campo">
+      <input
+        id="txtSolicitud"
+        type="text"
+        name="mensaje"
+        placeholder="Ejemplo: Quiero ir de CENFOTEC a La Sabana"
+        [(ngModel)]="mensaje"
+        [disabled]="cargando()"
+      />
+
+      <button type="submit" [disabled]="cargando() || !mensaje().trim()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="m16 16 6 6" />
+        </svg>
+        {{ cargando() ? 'Interpretando…' : 'Buscar con IA' }}
+      </button>
+    </div>
+  </form>
+
+  @if (pregunta()) {
+    <p class="mensaje-aclaracion" role="status">{{ pregunta() }}</p>
+  }
+
+  @if (opcionesOrigen().length > 0) {
+    <fieldset class="grupo-opciones">
+      <legend>Seleccione el origen</legend>
+
+      @for (lugar of opcionesOrigen(); track $index) {
+        <label class="opcion">
+          <input
+            type="radio"
+            name="origen"
+            [value]="lugar"
+            [checked]="origenSeleccionado() === lugar"
+            [disabled]="cargando()"
+            (change)="seleccionarOrigen(lugar)"
+          />
+
+          <span>
+            <strong>{{ lugar.nombre }}</strong>
+            <small>{{ lugar.detalle }}</small>
+          </span>
+        </label>
+      }
+    </fieldset>
+  }
+
+  @if (opcionesDestino().length > 0) {
+    <fieldset class="grupo-opciones">
+      <legend>Seleccione el destino</legend>
+
+      @for (lugar of opcionesDestino(); track $index) {
+        <label class="opcion">
+          <input
+            type="radio"
+            name="destino"
+            [value]="lugar"
+            [checked]="destinoSeleccionado() === lugar"
+            [disabled]="cargando()"
+            (change)="seleccionarDestino(lugar)"
+          />
+
+          <span>
+            <strong>{{ lugar.nombre }}</strong>
+            <small>{{ lugar.detalle }}</small>
+          </span>
+        </label>
+      }
+    </fieldset>
+  }
+
+  @if (cargando()) {
+    <p class="estado-carga" role="status">Procesando su solicitud…</p>
+  }
+
+  @if (error()) {
+    <p class="mensaje-error" role="alert">{{ error() }}</p>
+  }
+</section>

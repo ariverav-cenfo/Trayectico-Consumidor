@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Planificador } from './planificador';
-import { provideRouter, Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
+
+import { Planificador } from './planificador';
+import { HistorialViajesService } from '../../../../services/historial-viajes.service';
 import { ESPERA_BUSQUEDA_MS, PHOTON_URL } from '../../../../services/geo/parametros-geo';
 
 /** Espera el tiempo indicado con temporizadores reales. */
@@ -67,18 +69,23 @@ describe('Planificador', () => {
     expect(component).toBeTruthy();
   });
 
-  it('swaps places and restores a recent search into the form', async () => {
+  it('swaps places and restores a recent search into the form without creating a tripId', async () => {
+    const guardarHistorialSpy = vi.spyOn(TestBed.inject(HistorialViajesService), 'guardar');
     const element = fixture.nativeElement as HTMLElement;
     const origin = element.querySelector<HTMLInputElement>('#txtOrigen')!;
     const destination = element.querySelector<HTMLInputElement>('#txtDestino')!;
+
     await elegirLugar('Origen', 'San José', 9.9325, -84.0796);
     await elegirLugar('Destino', 'Heredia', 9.9981, -84.117);
+
     element.querySelector<HTMLButtonElement>('#btnIntercambiar')!.click();
     await fixture.whenStable();
+
     expect(origin.value).toBe('Heredia');
     expect(destination.value).toBe('San José');
-    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    element.querySelector('app-origen-destino form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
+
     expect(JSON.parse(localStorage.getItem('trayectico-recent-searches')!)).toEqual([
       {
         origin: 'Heredia',
@@ -89,27 +96,31 @@ describe('Planificador', () => {
         },
       },
     ]);
+
+    expect(guardarHistorialSpy).not.toHaveBeenCalled();
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/planificar/resultado'], {
-      queryParams: expect.objectContaining({
+      queryParams: {
         origin: 'Heredia',
         destination: 'San José',
-        tripId: expect.any(String),
         origen_lat: 9.9981,
         origen_lon: -84.117,
         destino_lat: 9.9325,
         destino_lon: -84.0796,
-      }),
+      },
     });
+
     element.querySelector<HTMLButtonElement>('#btnIntercambiar')!.click();
     await fixture.whenStable();
     element.querySelector<HTMLButtonElement>('app-item-busqueda-reciente button')!.click();
     await fixture.whenStable();
+
     expect(origin.value).toBe('Heredia');
     expect(destination.value).toBe('San José');
 
     // La búsqueda reciente vuelve con coordenadas: se puede buscar sin elegir los lugares de nuevo.
-    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    element.querySelector('app-origen-destino form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
+
     expect(element.querySelector('#errorOrigen')).toBeNull();
     expect(element.querySelector('#errorDestino')).toBeNull();
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledTimes(2);
@@ -130,26 +141,30 @@ describe('Planificador al volver de los resultados', () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl(
       '/?origin=San%20Jos%C3%A9&destination=Heredia' +
-      '&origen_lat=9.9325&origen_lon=-84.0796&destino_lat=9.9981&destino_lon=-84.117',
+        '&origen_lat=9.9325&origen_lon=-84.0796&destino_lat=9.9981&destino_lon=-84.117',
     );
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     const fixture = TestBed.createComponent(Planificador);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
+
     expect(element.querySelector<HTMLInputElement>('#txtOrigen')!.value).toBe('San José');
     expect(element.querySelector<HTMLInputElement>('#txtDestino')!.value).toBe('Heredia');
 
-    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    element.querySelector('app-origen-destino form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
+
     expect(element.querySelector('#errorOrigen')).toBeNull();
     expect(navigate).toHaveBeenCalledWith(['/planificar/resultado'], {
-      queryParams: expect.objectContaining({
+      queryParams: {
+        origin: 'San José',
+        destination: 'Heredia',
         origen_lat: 9.9325,
         origen_lon: -84.0796,
         destino_lat: 9.9981,
         destino_lon: -84.117,
-      }),
+      },
     });
   });
 });

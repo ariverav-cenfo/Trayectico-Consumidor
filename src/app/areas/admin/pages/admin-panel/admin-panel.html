@@ -1,19 +1,27 @@
 <main class="home-content">
   <section aria-labelledby="welcome-title">
     <h1 id="welcome-title">Panel administrador</h1>
-    <p class="intro">Administra la disponibilidad de rutas, paradas y otros servicios de Trayectico.</p>
+    <p class="intro">
+      Administra la disponibilidad de rutas, paradas y otros servicios de Trayectico.
+    </p>
   </section>
+
   <section aria-labelledby="features-title" class="admin-grid">
     <h2 id="features-title" class="sr-only">Opciones de administración</h2>
+
     <a routerLink="rutas" class="admin-card">
       <h3>Gestión de Rutas</h3>
       <p>Habilitar o deshabilitar rutas y sus recorridos asociados.</p>
     </a>
+
     <a routerLink="paradas" class="admin-card">
       <h3>Gestión de Paradas</h3>
       <p>Consultar paradas importadas y habilitar o deshabilitar su disponibilidad.</p>
     </a>
   </section>
-  <footer>Trayectico — Administración</footer>
+
+  <footer>
+    Trayectico — Administración
+  </footer>
 </main>
 <app-logout-button />

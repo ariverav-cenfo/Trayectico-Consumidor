@@ -8,4 +8,4 @@ import { LogoutButton } from '../../../../shared/ui/logout-button/logout-button'
   styleUrl: './admin-panel.css',
   templateUrl: './admin-panel.html',
 })
-export class AdminPanel {}
+export class AdminPanel { }

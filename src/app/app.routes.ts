@@ -10,6 +10,11 @@ export const routes: Routes = [
     loadChildren: () => import('./areas/public/public.routes').then((m) => m.routes),
   },
   {
+    // Catálogo de rutas y su detalle: se consultan sin iniciar sesión (SCRUM-118).
+    path: '',
+    loadChildren: () => import('./areas/user/rutas-publicas.routes').then((m) => m.routes),
+  },
+  {
     path: '',
     loadChildren: () => import('./areas/user/user.routes').then((m) => m.routes),
   },

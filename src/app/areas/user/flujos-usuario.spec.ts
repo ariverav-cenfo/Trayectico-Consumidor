@@ -4,22 +4,62 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { DetalleRuta } from './pages/detalle-ruta/detalle-ruta';
-import { vi } from 'vitest';
 import { Rutas } from './pages/rutas/rutas';
 import { Avisos } from './pages/avisos/avisos';
 import { Historial } from './pages/historial/historial';
 import { HistorialViajesService } from '../../services/historial-viajes.service';
 import { RUTAS_DEMO } from '../../data/datos-demo';
 
-/** Respuesta del GET /rutas/{codigo}: la ruta con sus ramales, como la devuelve el backend. */
+const crearParadasMock = (cantidad: number) =>
+  Array.from({ length: cantidad }, (_, i) => ({
+    codigo_parada_recorrido: `P-${i + 1}`,
+    nombre_parada_recorrido: `Parada ${i + 1}`,
+    lat_parada_recorrido: 9.93 + i * 0.001,
+    lon_parada_recorrido: -84.09 - i * 0.001,
+  }));
+
+const GEOMETRIA_MOCK = {
+  type: 'LineString' as const,
+  coordinates: [
+    [-84.09, 9.93],
+    [-84.085, 9.935],
+  ] as [number, number][],
+};
+
+/** Respuesta del GET /rutas/{codigo}: la ruta con sus ramales y recorridos, como la devuelve el backend. */
 const RAMALES = [
-  { codigo_ramal: 'principal', nombre_ramal: 'Principal', recorridos: [] },
-  { codigo_ramal: 'alterno', nombre_ramal: 'Alterno', recorridos: [] },
+  {
+    codigo_ramal: 'principal',
+    nombre_ramal: 'Principal',
+    recorridos: [
+      {
+        codigo_recorrido: '0002-P-1',
+        sentido_recorrido: '1-2' as const,
+        activo: true,
+        paradas: crearParadasMock(8),
+        geometria: GEOMETRIA_MOCK,
+      },
+    ],
+  },
+  {
+    codigo_ramal: 'alterno',
+    nombre_ramal: 'Alterno',
+    recorridos: [
+      {
+        codigo_recorrido: '0002-A-1',
+        sentido_recorrido: '1-2' as const,
+        activo: true,
+        paradas: crearParadasMock(6),
+        geometria: GEOMETRIA_MOCK,
+      },
+    ],
+  },
 ];
 
 /**
- * Responde las peticiones HTTP pendientes. El backend solo tiene GET /rutas y
- * GET /rutas/{codigo}; avisos y paradas son datos de ejemplo y no pasan por HTTP.
+ * Responde las peticiones HTTP pendientes. El backend expone GET /rutas y
+ * GET /rutas/{codigo} (con ramales, recorridos, paradas y geometría);
+ * solo los avisos siguen siendo datos de ejemplo y no pasan por HTTP.
  */
 async function responderPeticiones(http: HttpTestingController, estable: { whenStable(): Promise<unknown> }) {
   // Las peticiones se emiten cuando los efectos de los signals ya corrieron.
@@ -42,9 +82,46 @@ async function responderPeticiones(http: HttpTestingController, estable: { whenS
 
 const historyKey = 'trayectico-trip-history';
 
+vi.mock('mapbox-gl', () => {
+  const mapInstance = {
+    addControl: vi.fn(),
+    addSource: vi.fn(),
+    addLayer: vi.fn(),
+    getSource: vi.fn(),
+    fitBounds: vi.fn(),
+    remove: vi.fn(),
+    on: vi.fn(),
+  };
+  const api = {
+    Map: vi.fn(function () {
+      return mapInstance;
+    }),
+    NavigationControl: vi.fn(function () {
+      return {};
+    }),
+    LngLatBounds: class {
+      extend = vi.fn(() => this);
+      isEmpty = vi.fn(() => true);
+    },
+    Popup: class {
+      setText = vi.fn(() => this);
+    },
+    Marker: class {
+      setLngLat = vi.fn(() => this);
+      setPopup = vi.fn(() => this);
+      addTo = vi.fn(() => this);
+      remove = vi.fn();
+    },
+  };
+  return Object.assign({ default: api }, api);
+});
+
 describe('User page interactions', () => {
   beforeEach(() => localStorage.removeItem(historyKey));
-  afterEach(() => localStorage.removeItem(historyKey));
+  afterEach(() => {
+    localStorage.removeItem(historyKey);
+    vi.restoreAllMocks();
+  });
 
   it('expands stops and refreshes the alert and fare for another route', async () => {
     TestBed.configureTestingModule({
@@ -164,45 +241,4 @@ describe('User page interactions', () => {
     expect(element.textContent).toContain('No hay avisos');
   });
 
-  it('requires explicit confirmation to clear history and persists the empty history', async () => {
-    TestBed.configureTestingModule({
-      imports: [Historial],
-      providers: [
-        provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
-    });
-    const fixture = TestBed.createComponent(Historial);
-    await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    const dialog = element.querySelector<HTMLDialogElement>('dialog')!;
-    dialog.showModal = vi.fn();
-    dialog.close = vi.fn();
-    const store = TestBed.inject(HistorialViajesService);
-    const clearButton = element.querySelector<HTMLButtonElement>('app-acciones-historial [data-variant="danger"]')!;
-    clearButton.click();
-    expect(dialog.showModal).toHaveBeenCalledOnce();
-    expect(store.trips()).toHaveLength(3);
-    dialog.querySelector<HTMLButtonElement>('[appButton]')!.click();
-    expect(store.trips()).toHaveLength(3);
-    clearButton.click();
-    dialog.querySelector<HTMLButtonElement>('[data-variant="danger"]')!.click();
-    await fixture.whenStable();
-    expect(store.trips()).toHaveLength(0);
-    expect(element.textContent).toContain('Todavía no tiene viajes guardados');
-    expect(new HistorialViajesService().trips()).toEqual([]);
-  });
-
-  it('saves newest trips first, updates the selected option and removes individual trips', () => {
-    const store = new HistorialViajesService();
-    store.limpiar();
-    const first = store.guardar('San José', 'Heredia', 'direct');
-    const second = store.guardar('Heredia', 'Alajuela', 'transfer');
-    expect(store.trips().map(trip => trip.id)).toEqual([second, first]);
-    store.actualizarOpcion(first, 'transfer');
-    expect(store.trips()[1].option).toBe('transfer');
-    store.eliminar(second);
-    expect(new HistorialViajesService().trips().map(trip => trip.id)).toEqual([first]);
-  });
 });

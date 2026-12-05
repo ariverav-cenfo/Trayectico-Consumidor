@@ -23,10 +23,14 @@
     class="link"
     routerLink="/planificar/resultado"
     [queryParams]="{
-      origin: trip().origin,
-      destination: trip().destination,
-      option: trip().option,
-      tripId: trip().id,
+    origin: trip().origin,
+    destination: trip().destination,
+    tripId: trip().id,
+    option: trip().option,
+    origen_lat: trip().origenLat,
+    origen_lon: trip().origenLon,
+    destino_lat: trip().destinoLat,
+    destino_lon: trip().destinoLon
     }"
     >Ver resultado</a
   >

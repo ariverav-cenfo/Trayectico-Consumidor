@@ -5,6 +5,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { OrigenDestino } from '../../components/planificador/origen-destino/origen-destino';
 import { BusquedasRecientes } from '../../components/planificador/busquedas-recientes/busquedas-recientes';
+import { AsistentePlanificador } from '../../components/planificador/asistente-planificador/asistente-planificador';
 
 import { HistorialViajesService } from '../../../../services/historial-viajes.service';
 import { AiMessage } from '../../../../shared/ui/ai-message/ai-message';
@@ -35,7 +36,7 @@ function coordenadasDe(params: ParamMap): SolicitudViaje | null {
 }
 
 @Component({
-  imports: [OrigenDestino, BusquedasRecientes, AiMessage],
+  imports: [OrigenDestino, BusquedasRecientes, AiMessage, AsistentePlanificador],
   selector: 'app-planificador',
   styleUrl: './planificador.css',
   templateUrl: './planificador.html',
@@ -55,6 +56,13 @@ export class Planificador {
     this.recentSearches.guardar(search);
     this.showResults();
   }
+  
+  protected readonly assistantSearch = signal<BusquedaReciente | null>(null);
+
+  protected interpretAssistantSearch(search: BusquedaReciente): void {
+    this.assistantSearch.set(search);
+  }
+  
   /**
    * Abre los resultados. Las coordenadas viajan en los query params
    * (origen_lat, origen_lon, destino_lat, destino_lon) para el cálculo del viaje (SCRUM-82).
@@ -63,12 +71,10 @@ export class Planificador {
     const search = this.selected();
     if (search) {
       const { origin, destination, coordenadas } = search;
-      const tripId = this.history.guardar(origin, destination, 'direct');
       void this.router.navigate(['/planificar/resultado'], {
         queryParams: {
           origin,
           destination,
-          tripId,
           ...(coordenadas && {
             origen_lat: coordenadas.origen.lat,
             origen_lon: coordenadas.origen.lon,
