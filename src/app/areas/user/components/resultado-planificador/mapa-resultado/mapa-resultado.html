@@ -1,7 +1,9 @@
 <figure [attr.aria-label]="ariaLabel()">
   @if (mapError()) {
     <div class="map-fallback" role="region" aria-label="Detalle paso a paso del recorrido">
-      <p class="fallback-title">Mapa no disponible sin conexión</p>
+      <p class="fallback-title">
+        {{ sinConexion() ? 'Mapa no disponible sin conexión' : 'Mapa no disponible' }}
+      </p>
       @if (fallbackSteps().length > 0) {
         <ol class="fallback-list">
           @for (step of fallbackSteps(); track $index) {
