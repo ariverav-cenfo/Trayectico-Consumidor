@@ -1,6 +1,7 @@
 :host {
   display: block;
 }
+
 main {
   display: flex;
   flex-direction: column;
@@ -9,16 +10,19 @@ main {
   padding: 36px 32px 130px;
   min-height: calc(100dvh - 194px);
 }
+
 h1 {
   font-size: 48px;
   font-weight: 700;
   line-height: 1.2;
   margin-bottom: 44px;
 }
+
 app-recent-searches {
   margin-top: 36px;
   margin-bottom: 100px;
 }
+
 footer {
   margin-top: auto;
   border-top: 2px solid #c7d5d0;
@@ -27,19 +31,61 @@ footer {
   line-height: 1.4;
   color: #5d6e68;
 }
+
 @media (max-width: 600px) {
   main {
     padding: 24px 16px 100px;
     min-height: calc(100dvh - 170px);
   }
+
   h1 {
     font-size: 30px;
     margin-bottom: 30px;
   }
+
   footer {
     font-size: 18px;
   }
+
   app-recent-searches {
     margin-bottom: 100px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1199px) {
+  main {
+    padding: 28px 24px 118px;
+    min-height: calc(100dvh - 156px);
+  }
+
+  h1 {
+    font-size: 36px;
+    margin-bottom: 28px;
+  }
+
+  footer {
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 601px) {
+  main {
+    max-width: 780px;
+    padding: 28px 32px 110px;
+  }
+
+  h1 {
+    font-size: 32px;
+    margin-bottom: 28px;
+  }
+
+  app-recent-searches {
+    margin-top: 28px;
+    margin-bottom: 40px;
+  }
+
+  footer {
+    font-size: 16px;
+    padding-top: 20px;
   }
 }

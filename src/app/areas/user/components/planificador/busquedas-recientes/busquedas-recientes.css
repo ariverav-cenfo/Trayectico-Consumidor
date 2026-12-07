@@ -1,33 +1,56 @@
 :host {
   display: block;
 }
+
 h2 {
   font-size: 40px;
   font-weight: 700;
   margin-bottom: 20px;
   line-height: 1.25;
 }
+
 .searches {
   border: 2px solid #c7d5d0;
   border-radius: 16px;
   overflow: hidden;
 }
-app-recent-search-item + app-recent-search-item {
+
+app-recent-search-item+app-recent-search-item {
   border-top: 2px solid #c7d5d0;
 }
+
 p {
   color: #5d6e68;
   font-size: 24px;
   padding-block: 20px;
 }
+
 @media (max-width: 600px) {
   h2 {
     font-size: 26px;
   }
+
   p {
     font-size: 18px;
   }
+
   .searches {
     border-radius: 10px;
+  }
+}
+
+@media (min-width: 601px) {
+  h2 {
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+
+  .searches {
+    border-radius: 12px;
+  }
+
+  p {
+    font-size: 16px;
+    padding-block: 16px;
   }
 }

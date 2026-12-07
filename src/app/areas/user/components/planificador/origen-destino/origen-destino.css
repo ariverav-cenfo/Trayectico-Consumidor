@@ -3,16 +3,19 @@
   align-items: center;
   gap: 16px;
 }
+
 .places {
   display: grid;
   flex: 1;
   min-width: 0;
 }
+
 label {
   font-size: 28px;
   font-weight: 700;
   margin-bottom: 6px;
 }
+
 input {
   width: 100%;
   min-height: 88px;
@@ -21,12 +24,15 @@ input {
   padding: 16px 24px;
   font-size: 32px;
 }
+
 input.con-error {
   border-color: #c62828;
 }
+
 label:not(:first-child) {
   margin-top: 24px;
 }
+
 svg {
   width: 40px;
   height: 40px;
@@ -37,9 +43,11 @@ svg {
   stroke-linejoin: round;
   flex-shrink: 0;
 }
+
 button {
   cursor: pointer;
 }
+
 .swap {
   display: grid;
   place-items: center;
@@ -49,6 +57,7 @@ button {
   border-radius: 16px;
   color: var(--color-trayectico-primary);
 }
+
 .search {
   display: flex;
   align-items: center;
@@ -63,6 +72,7 @@ button {
   font-size: 32px;
   font-weight: 700;
 }
+
 .ubicacion {
   display: inline-flex;
   align-items: center;
@@ -79,14 +89,17 @@ button {
   font-size: 22px;
   font-weight: 600;
 }
+
 .ubicacion svg {
   width: 28px;
   height: 28px;
 }
+
 .ubicacion:disabled {
   opacity: 0.4;
   cursor: default;
 }
+
 .mensaje-error {
   display: flex;
   align-items: flex-start;
@@ -95,11 +108,13 @@ button {
   color: #c62828;
   font-size: 22px;
 }
+
 .mensaje-error svg {
   width: 28px;
   height: 28px;
   margin-top: 1px;
 }
+
 .sugerencias {
   list-style: none;
   margin: 8px 0 0;
@@ -109,9 +124,11 @@ button {
   background: #ffffff;
   overflow: hidden;
 }
-.sugerencias li + li {
+
+.sugerencias li+li {
   border-top: 1px solid #c7d5d0;
 }
+
 .sugerencias button {
   display: flex;
   flex-direction: column;
@@ -127,44 +144,54 @@ button {
   color: #1f2523;
   text-align: left;
 }
+
 .sugerencias button:hover {
   background: #edf2f0;
 }
+
 .sugerencias .detalle {
   font-size: 18px;
   color: #5b6b66;
 }
+
 input:focus-visible,
 button:focus-visible {
   outline: 3px solid var(--color-trayectico-primary);
   outline-offset: 3px;
 }
+
 .sugerencias button:focus-visible {
   outline-offset: -3px;
   background: #edf2f0;
 }
+
 @media (max-width: 600px) {
   .fields {
     gap: 10px;
   }
+
   label {
     font-size: 18px;
   }
+
   input {
     min-height: 56px;
     font-size: 18px;
     padding: 12px;
     border-radius: 10px;
   }
+
   .swap {
     flex-basis: 48px;
     height: 56px;
     border-radius: 10px;
   }
+
   svg {
     width: 28px;
     height: 28px;
   }
+
   .search {
     min-height: 56px;
     margin-top: 24px;
@@ -173,31 +200,115 @@ button:focus-visible {
     gap: 12px;
     border-radius: 10px;
   }
+
   .ubicacion {
     min-height: 44px;
     padding: 8px 12px;
     border-radius: 10px;
     font-size: 16px;
   }
+
   .ubicacion svg {
     width: 20px;
     height: 20px;
   }
+
   .mensaje-error {
     font-size: 16px;
   }
+
   .mensaje-error svg {
     width: 20px;
     height: 20px;
   }
+
   .sugerencias {
     border-radius: 10px;
   }
+
   .sugerencias button {
     min-height: 48px;
     padding: 10px 12px;
     font-size: 16px;
   }
+
+  .sugerencias .detalle {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 601px) {
+  .fields {
+    gap: 16px;
+  }
+
+  label {
+    font-size: 18px;
+  }
+
+  input {
+    min-height: 52px;
+    padding: 12px 16px;
+    font-size: 18px;
+    border-radius: 12px;
+  }
+
+  label:not(:first-child) {
+    margin-top: 20px;
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .swap {
+    flex-basis: 56px;
+    height: 56px;
+    border-radius: 12px;
+  }
+
+  .swap svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .search {
+    min-height: 48px;
+    margin-top: 24px;
+    padding: 12px 24px;
+    font-size: 18px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+
+  .ubicacion {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .ubicacion svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mensaje-error {
+    font-size: 14px;
+  }
+
+  .mensaje-error svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .sugerencias button {
+    min-height: 48px;
+    padding: 10px 16px;
+    font-size: 16px;
+  }
+
   .sugerencias .detalle {
     font-size: 14px;
   }

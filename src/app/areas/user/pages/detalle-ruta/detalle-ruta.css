@@ -1,3 +1,206 @@
 :host {
   display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+main {
+  width: 100%;
+  max-width: 1000px;
+  margin-inline: auto;
+  padding: 24px 32px;
+  box-sizing: border-box;
+}
+
+app-encabezado-ruta,
+app-aviso-ruta,
+app-controles-ruta,
+app-mapa-resultado,
+app-paradas-ruta,
+app-tarifas-ruta {
+  display: block;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.sin-recorrido {
+  font-size: 14px;
+  margin: 16px 0;
+}
+
+@media (max-width: 768px) {
+  main {
+    padding: 20px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 16px;
+  }
+
+  app-encabezado-ruta,
+  app-aviso-ruta,
+  app-controles-ruta,
+  app-mapa-resultado,
+  app-paradas-ruta,
+  app-tarifas-ruta {
+    margin-bottom: 12px;
+  }
+}
+
+/* Encabezado de la ruta */
+
+:host ::ng-deep app-encabezado-ruta .link {
+  font-size: 15px;
+  gap: 8px;
+  margin-bottom: 20px !important;
+}
+
+:host ::ng-deep app-encabezado-ruta h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+:host ::ng-deep app-encabezado-ruta .muted {
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 6px !important;
+}
+
+/* Aviso activo */
+
+:host ::ng-deep app-aviso-ruta .notice {
+  padding: 14px 16px;
+  gap: 12px;
+  border-radius: 10px;
+}
+
+:host ::ng-deep app-aviso-ruta strong {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+:host ::ng-deep app-aviso-ruta p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+
+/* Controles del recorrido */
+
+:host ::ng-deep app-controles-ruta .stack {
+  gap: 16px;
+}
+
+:host ::ng-deep app-controles-ruta label,
+:host ::ng-deep app-controles-ruta legend {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+:host ::ng-deep app-controles-ruta select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 8px 12px;
+  font-size: 15px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+:host ::ng-deep app-controles-ruta fieldset {
+  min-width: 0;
+  margin: 0;
+}
+
+:host ::ng-deep app-controles-ruta .radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 8px;
+}
+
+:host ::ng-deep app-controles-ruta .radios label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-weight: 400;
+}
+
+:host ::ng-deep app-controles-ruta input[type='radio'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+/* Paradas y tarifas */
+
+:host ::ng-deep app-paradas-ruta h2,
+:host ::ng-deep app-tarifas-ruta h2 {
+  font-size: 20px;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+:host ::ng-deep app-paradas-ruta .table-wrap,
+:host ::ng-deep app-tarifas-ruta .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+:host ::ng-deep app-paradas-ruta table,
+:host ::ng-deep app-tarifas-ruta table {
+  width: 100%;
+  font-size: 14px;
+}
+
+:host ::ng-deep app-paradas-ruta th,
+:host ::ng-deep app-paradas-ruta td,
+:host ::ng-deep app-tarifas-ruta th,
+:host ::ng-deep app-tarifas-ruta td {
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+
+:host ::ng-deep app-paradas-ruta .load {
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+:host ::ng-deep app-tarifas-ruta .muted {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Adaptación móvil */
+
+@media (max-width: 480px) {
+  :host ::ng-deep app-encabezado-ruta h1 {
+    font-size: 24px;
+  }
+
+  :host ::ng-deep app-aviso-ruta .notice {
+    padding: 12px;
+  }
+
+  :host ::ng-deep app-controles-ruta .radios {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  :host ::ng-deep app-paradas-ruta h2,
+  :host ::ng-deep app-tarifas-ruta h2 {
+    font-size: 18px;
+  }
+
+  :host ::ng-deep app-paradas-ruta th,
+  :host ::ng-deep app-paradas-ruta td,
+  :host ::ng-deep app-tarifas-ruta th,
+  :host ::ng-deep app-tarifas-ruta td {
+    padding: 8px;
+    font-size: 13px;
+  }
 }
