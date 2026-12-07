@@ -1,6 +1,7 @@
 :host {
   display: block;
 }
+
 button {
   position: relative;
   display: flex;
@@ -13,10 +14,12 @@ button {
   font-size: 32px;
   cursor: pointer;
 }
+
 button:hover,
 .selected {
   background: #ecf2ef;
 }
+
 .selected::before {
   content: '';
   position: absolute;
@@ -24,6 +27,7 @@ button:hover,
   width: 8px;
   background: var(--color-trayectico-primary);
 }
+
 svg {
   width: 40px;
   height: 40px;
@@ -34,16 +38,20 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
 span {
   overflow-wrap: anywhere;
 }
+
 .chevron {
   margin-left: auto;
 }
+
 button:focus-visible {
   outline: 3px solid var(--color-trayectico-primary);
   outline-offset: -4px;
 }
+
 @media (max-width: 600px) {
   button {
     min-height: 72px;
@@ -51,10 +59,30 @@ button:focus-visible {
     gap: 16px;
     font-size: 20px;
   }
+
   svg {
     width: 26px;
     height: 26px;
   }
+
+  .selected::before {
+    width: 5px;
+  }
+}
+
+@media (min-width: 601px) {
+  button {
+    min-height: 64px;
+    padding: 16px 20px;
+    gap: 16px;
+    font-size: 18px;
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+
   .selected::before {
     width: 5px;
   }

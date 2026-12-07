@@ -1,104 +1,121 @@
 :host {
   display: grid;
-  gap: 24px;
+  gap: 16px;
+  min-width: 0;
 }
+
 .bubble {
-  width: 86%;
-  padding: 22px 24px;
-  border-radius: 24px;
+  width: fit-content;
+  max-width: 86%;
+  padding: 14px 16px;
+  border-radius: 14px;
   background: #ecf2ef;
-  font-size: 32px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.6;
   overflow-wrap: anywhere;
+  box-sizing: border-box;
 }
-p {
+
+.bubble p {
   margin: 0;
   font-size: inherit;
   line-height: inherit;
 }
+
 .suggestions {
   display: grid;
   justify-items: start;
-  gap: 16px;
+  gap: 8px;
 }
+
 button {
   max-width: 100%;
-  border: 2px solid #1c3a34;
-  border-radius: 16px;
+  min-height: 44px;
+  border: 1px solid #1c3a34;
+  border-radius: 8px;
   background: white;
   color: #1c3a34;
-  padding: 22px 32px;
-  font-size: 28px;
+  padding: 10px 16px;
+  font-size: 14px;
+  line-height: 1.5;
   text-align: left;
+  cursor: pointer;
 }
+
 button:hover {
   background: #ecf2ef;
 }
+
 .messages {
   display: grid;
-  gap: 24px;
+  gap: 16px;
+  min-width: 0;
 }
+
 .outgoing {
   justify-self: end;
   width: fit-content;
-  max-width: 90%;
+  max-width: 85%;
   background: #1c3a34;
   color: white;
 }
+
 .action {
-  margin-top: 24px;
-  padding: 24px;
-  border: 2px solid #c7d5d0;
-  border-radius: 16px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid #c7d5d0;
+  border-radius: 10px;
   background: white;
-  font-size: 28px;
+  font-size: 14px;
 }
-strong {
+
+.action strong {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 8px;
   color: #2e8035;
-  font-size: 28px;
+  font-size: 15px;
 }
+
 .action p {
-  margin-top: 18px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
 }
+
 a {
   display: inline-block;
-  margin-top: 36px;
+  margin-top: 14px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-@media (max-width: 600px) {
+
+@media (max-width: 480px) {
+
   :host,
   .messages {
-    gap: 18px;
-  }
-  .bubble {
-    padding: 18px;
-    border-radius: 18px;
-    font-size: 21px;
-    width: 92%;
-  }
-  .outgoing {
-    width: fit-content;
-  }
-  button {
-    font-size: 18px;
-    padding: 16px;
-    border-radius: 12px;
-  }
-  .action {
-    padding: 16px;
-    font-size: 18px;
-    margin-top: 18px;
-  }
-  strong {
-    font-size: 19px;
     gap: 12px;
   }
-  a {
-    margin-top: 24px;
+
+  .bubble {
+    max-width: 92%;
+    padding: 12px 14px;
+    font-size: 14px;
+    border-radius: 12px;
+  }
+
+  .outgoing {
+    max-width: 88%;
+  }
+
+  button {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .action {
+    padding: 12px;
   }
 }

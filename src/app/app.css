@@ -5,3 +5,10 @@
   color: #202724;
   -webkit-font-smoothing: antialiased;
 }
+
+@media (min-width: 1200px) {
+  :host {
+    max-width: var(--app-max-width);
+    margin-inline: auto;
+  }
+}
