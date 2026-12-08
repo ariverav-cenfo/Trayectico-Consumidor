@@ -39,25 +39,6 @@ export class AsistenteService {
       );
     }
 
-    // 2. Consultar avisos (Refactorizado con RxJS y manejo de errores)
-    if (/aviso|alerta|servicio/.test(normalized)) {
-      return this.transport.buscarAvisos().pipe(
-        map((avisos) => {
-          const activos = avisos.filter((alert) => !alert.resolved).length;
-          return {
-            text: `Hay ${activos} avisos de servicio activos actualmente.`,
-            action: 'Busqué los avisos de servicio.',
-            link: '/avisos',
-          };
-        }),
-        catchError(() => of({
-          text: 'No pude conectar con el servidor para buscar los avisos en este momento.',
-          action: 'Fallo al buscar los avisos de servicio.',
-          link: '/avisos'
-        }))
-      );
-    }
-
     // 3. Planificador
     if (/llego|ruta|viaje|ir de/.test(normalized)) {
       return of({

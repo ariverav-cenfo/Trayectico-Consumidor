@@ -2,13 +2,14 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { RutaAdminDTO, RutaEstadoRequestDTO } from "../interfaces/api-ruta-administracion";
+import { environment } from "../../environments/environment";
 
 @Injectable({
     providedIn: 'root'
 })
 export class GestionRutaService {
     private readonly http = inject(HttpClient);
-    private readonly apiUrl = '/api/admin/rutas';
+    private readonly apiUrl = `${environment.apiUrl}/api/admin/rutas`;
 
     listarRutasAdmin(): Observable<RutaAdminDTO[]> {
     return this.http.get<RutaAdminDTO[]>(this.apiUrl);

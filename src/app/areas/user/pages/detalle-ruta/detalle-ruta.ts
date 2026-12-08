@@ -8,7 +8,6 @@ import type { ValorControlesRuta } from '../../../../interfaces/valor-controles-
 import { Button } from '../../../../shared/ui/button/button';
 import { AiMessage } from '../../../../shared/ui/ai-message/ai-message';
 import { EncabezadoRuta } from '../../components/detalle-ruta/encabezado-ruta/encabezado-ruta';
-import { AvisoRuta } from '../../components/detalle-ruta/aviso-ruta/aviso-ruta';
 import { ControlesRuta } from '../../components/detalle-ruta/controles-ruta/controles-ruta';
 import {
   ParadasRuta,
@@ -25,7 +24,6 @@ import { DataFooter } from '../../../../shared/layout/data-footer/data-footer';
     AiMessage,
     RouterLink,
     EncabezadoRuta,
-    AvisoRuta,
     ControlesRuta,
     ParadasRuta,
     TarifasRuta,
@@ -75,17 +73,6 @@ export class DetalleRuta {
     ),
   );
 
-  // Petición del aviso activo (depende del ID de la URL)
-  protected readonly activeAlert = toSignal(
-    this.route.paramMap.pipe(
-      switchMap((params) =>
-        this.transport.obtenerAvisoActivo(params.get('id')).pipe(
-          catchError(() => of(undefined)),
-        ),
-      ),
-    ),
-    { initialValue: undefined },
-  );
 
 /** Recorrido real del backend correspondiente al ramal y sentido seleccionados. */
   protected readonly recorridoActual = computed(() => {

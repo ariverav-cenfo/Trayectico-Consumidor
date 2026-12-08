@@ -35,11 +35,6 @@ export class HamburgerMenu {
       path: 'M5 11H19M7 18V21M17 18V21M5 4Q5 2 7 2H17Q19 2 19 4V16Q19 18 17 18H7Q5 18 5 16ZM8 15H8.01M16 15H16.01',
     },
     {
-      label: 'Avisos de servicio',
-      route: '/avisos',
-      path: 'M18 8A6 6 0 0 0 6 8C6 15 3 17 3 17H21S18 15 18 8M10 21Q12 23 14 21',
-    },
-    {
       label: 'Historial de viajes',
       route: '/historial',
       path: 'M21 12A9 9 0 1 1 3 12 9 9 0 1 1 21 12M12 6V12L16 14',
