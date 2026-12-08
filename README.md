@@ -6,7 +6,7 @@ Las rutas principales cargan tres áreas de forma diferida mediante `loadChildre
 
 - `src/app/areas/public`: Inicio (`/`), Acceso denegado y Página no encontrada.
 - `src/app/areas/user`: Planificador (`/planificar`) como entrada de usuario, resultados, rutas, detalle, avisos, historial, asistente y perfil.
-- `src/app/areas/admin`: panel y gestión de rutas, paradas, avisos, tarifas y usuarios bajo `/admin`.
+- `src/app/areas/admin`: panel y gestión de rutas, avisos, tarifas y usuarios bajo `/admin`.
 
 Cada área contiene sus pantallas en `pages/` y su propio archivo de rutas.
 Los componentes exclusivos de un área se ubican en su carpeta `components/`.
