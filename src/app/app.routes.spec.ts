@@ -20,7 +20,6 @@ describe('Area navigation', () => {
     ['/planificar/resultado', 'Resultados'],
     ['/rutas', 'Rutas'],
     ['/rutas/1', 'Ruta no encontrada'],
-    ['/avisos', 'Avisos de servicio'],
     ['/historial', 'Historial de viajes'],
     ['/asistente', 'Asistente'],
     ['/perfil', 'Perfil'],
@@ -28,9 +27,6 @@ describe('Area navigation', () => {
     ['/admin/rutas', 'Habilita o deshabilita rutas'],
     ['/admin/rutas/nueva', 'admin-formulario-ruta works!'],
     ['/admin/rutas/1', 'admin-formulario-ruta works!'],
-    ['/admin/avisos', 'admin-avisos works!'],
-    ['/admin/avisos/nuevo', 'admin-formulario-aviso works!'],
-    ['/admin/avisos/1', 'admin-formulario-aviso works!'],
     ['/admin/tarifas', 'admin-tarifas works!'],
     ['/admin/usuarios', 'admin-usuarios works!'],
   ])('renders %s from its lazy area', async (url, text) => {

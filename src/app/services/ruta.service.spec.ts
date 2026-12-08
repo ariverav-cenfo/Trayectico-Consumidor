@@ -173,35 +173,4 @@ describe('RutaService', () => {
     });
   });
 
-  describe('avisos y opciones de viaje demo', () => {
-    it('filtra avisos por ruta y devuelve copias independientes', async () => {
-      const avisos = await firstValueFrom(service.buscarAvisos({ route: '0002', type: '' }));
-
-      expect(avisos.length).toBeGreaterThan(0);
-      expect(avisos.every((a) => a.routeId === '0002')).toBe(true);
-
-      const originalTitle = avisos[0].title;
-      avisos[0].title = 'Modificado en test';
-      const segundaConsulta = await firstValueFrom(service.buscarAvisos({ route: '0002', type: '' }));
-      expect(segundaConsulta[0].title).toBe(originalTitle);
-    });
-
-    it('obtiene el aviso activo de una ruta o undefined si no tiene', async () => {
-      const activo = await firstValueFrom(service.obtenerAvisoActivo('0002'));
-      expect(activo).toBeDefined();
-      expect(activo?.resolved).toBe(false);
-
-      const sinAviso = await firstValueFrom(service.obtenerAvisoActivo('0004'));
-      expect(sinAviso).toBeUndefined();
-    });
-
-    it('devuelve copias de las opciones de viaje de ejemplo', async () => {
-      const opciones = await firstValueFrom(service.getTripOptions('San José', 'Heredia'));
-      expect(opciones.length).toBeGreaterThan(0);
-
-      opciones[0].steps[0].title = 'Alterado';
-      const nuevasOpciones = await firstValueFrom(service.getTripOptions('San José', 'Heredia'));
-      expect(nuevasOpciones[0].steps[0].title).not.toBe('Alterado');
-    });
-  });
 });

@@ -48,14 +48,6 @@ describe('Demo application services', () => {
     const filtradas = await promiseRutas;
     expect(filtradas.map((ruta) => ruta.codigo_ruta)).toEqual(['0003']);
 
-    // Avisos: datos de ejemplo, no hay petición HTTP.
-    const avisosRuta = await firstValueFrom(
-      transport.buscarAvisos({ route: '0002', type: 'Cierre de vía' }),
-    );
-    expect(avisosRuta).toHaveLength(1);
-    expect(await firstValueFrom(transport.obtenerAvisoActivo('0004'))).toBeUndefined();
-    expect((await firstValueFrom(transport.obtenerAvisoActivo('0002')))?.type).toBe('Cierre de vía');
-
     const promisePrimeraVez = firstValueFrom(transport.buscarRutas());
     httpMock
       .match((req) => req.url.includes('/api/rutas'))
@@ -133,9 +125,6 @@ describe('Demo application services', () => {
     const noExiste = await promiseNoExiste;
     expect(noExiste.link).toBeUndefined();
 
-    // Avisos: datos de ejemplo, no hay petición HTTP.
-    const avisos = await firstValueFrom(assistant.responder('Avisos de servicio'));
-    expect(avisos.text).toContain('2 avisos');
   });
 
   it('deduplicates recent searches, limits them to five, and persists them', () => {

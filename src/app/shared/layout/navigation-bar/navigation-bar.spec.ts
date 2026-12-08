@@ -43,12 +43,11 @@ describe('NavigationBar', () => {
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/planificar',
       '/rutas',
-      '/avisos',
       '/perfil',
     ]);
     expect(el.querySelector('a[href="/historial"]')).toBeNull();
-    expect(nav.classList.contains('grid-cols-4')).toBe(true);
-    expect(nav.classList.contains('grid-cols-5')).toBe(false);
+    expect(nav.classList.contains('grid-cols-3')).toBe(true);
+    expect(nav.classList.contains('grid-cols-2')).toBe(false);
   });
 
   it('muestra la pestaña Historial y usa 5 columnas cuando el usuario inicia sesión', async () => {
@@ -63,12 +62,11 @@ describe('NavigationBar', () => {
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/planificar',
       '/rutas',
-      '/avisos',
       '/historial',
       '/perfil',
     ]);
     expect(el.querySelector('a[href="/historial"]')?.textContent).toContain('Historial');
-    expect(nav.classList.contains('grid-cols-5')).toBe(true);
-    expect(nav.classList.contains('grid-cols-4')).toBe(false);
+    expect(nav.classList.contains('grid-cols-4')).toBe(true);
+    expect(nav.classList.contains('grid-cols-3')).toBe(false);
   });
 });

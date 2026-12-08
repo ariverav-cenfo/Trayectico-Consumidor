@@ -1,8 +1,8 @@
 <nav
   aria-label="Navegación principal"
   class="fixed inset-x-0 bottom-0 z-50 grid border-t border-trayectico-primary/25 bg-white text-[#5d6e68]"
-  [class.grid-cols-5]="sesion.activa()"
-  [class.grid-cols-4]="!sesion.activa()"
+  [class.grid-cols-4]="sesion.activa()"
+  [class.grid-cols-3]="!sesion.activa()"
 >
   <a routerLink="/planificar" routerLinkActive="text-trayectico-primary" ariaCurrentWhenActive="page" class="navigation-item">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -20,12 +20,6 @@
     <span>Rutas</span>
   </a>
 
-  <a routerLink="/avisos" routerLinkActive="text-trayectico-primary" ariaCurrentWhenActive="page" class="navigation-item">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21h4" />
-    </svg>
-    <span>Avisos</span>
-  </a>
 
   @if (sesion.activa()) {
     <a routerLink="/historial" routerLinkActive="text-trayectico-primary" ariaCurrentWhenActive="page" class="navigation-item">
