@@ -61,6 +61,8 @@ export class MapaResultado implements OnDestroy {
 
   protected readonly mapError = signal(false);
   protected readonly mapReady = signal(false);
+  /** Indica si el mapa falló porque el dispositivo no tiene conexión. */
+  protected readonly sinConexion = signal(false);
   protected readonly tieneTramosViaje = computed(() => this.tramos().length > 0);
 
   private map?: mapboxgl.Map;
@@ -110,6 +112,7 @@ export class MapaResultado implements OnDestroy {
     }
 
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      this.sinConexion.set(true);
       this.mapError.set(true);
       return;
     }
@@ -136,6 +139,7 @@ export class MapaResultado implements OnDestroy {
       map.on('error', (event) => {
         console.error('Error de Mapbox GL:', event.error ?? event);
         if (!this.mapReady()) {
+          this.sinConexion.set(navigator.onLine === false);
           this.mapError.set(true);
         }
       });

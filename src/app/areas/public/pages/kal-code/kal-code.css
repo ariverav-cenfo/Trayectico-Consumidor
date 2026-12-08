@@ -127,8 +127,7 @@ section+section {
 
 /* Producto Trayectico */
 
-.product-card,
-.contact {
+.product-card {
   border: 1px solid #cbd8d3;
   border-radius: 10px;
   overflow: hidden;
@@ -243,8 +242,7 @@ svg {
   stroke-linejoin: round;
 }
 
-.service-icon svg,
-.contact svg {
+.service-icon svg {
   width: 24px;
   height: 24px;
 }
@@ -260,30 +258,6 @@ svg {
   align-items: center;
 }
 
-/* Contacto */
-
-.contact {
-  padding: 20px;
-}
-
-:host .contact h2 {
-  margin-bottom: 12px;
-}
-
-:host .contact p {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  line-height: 1.5;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.contact svg {
-  color: var(--kal-green);
-  flex-shrink: 0;
-}
 
 /* Footer */
 
@@ -365,8 +339,7 @@ svg {
     margin-top: 24px;
   }
 
-  .product-body,
-  .contact {
+  .product-body {
     padding: 16px;
   }
 
