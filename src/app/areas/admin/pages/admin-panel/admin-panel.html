@@ -1,27 +1,51 @@
+<header class="admin-header">
+  <div class="header-content">
+    <div class="brand">
+      <span class="logo">Trayec<span>Tico</span></span>
+      <span class="brand-divider"></span>
+      <span class="brand-label">Administración</span>
+    </div>
+
+    <app-logout-button />
+  </div>
+</header>
+
 <main class="home-content">
-  <section aria-labelledby="welcome-title">
+  <section class="welcome" aria-labelledby="welcome-title">
+    <span class="eyebrow">Gestión del sistema</span>
+
     <h1 id="welcome-title">Panel administrador</h1>
+
     <p class="intro">
-      Administra la disponibilidad de rutas, paradas y otros servicios de Trayectico.
+      Administra la disponibilidad de rutas y otros servicios de Trayectico.
     </p>
   </section>
 
-  <section aria-labelledby="features-title" class="admin-grid">
-    <h2 id="features-title" class="sr-only">Opciones de administración</h2>
+  <section aria-labelledby="features-title">
+    <h2 id="features-title">Módulos de gestión</h2>
 
-    <a routerLink="rutas" class="admin-card">
-      <h3>Gestión de Rutas</h3>
-      <p>Habilitar o deshabilitar rutas y sus recorridos asociados.</p>
-    </a>
+    <div class="admin-grid">
+      <a routerLink="rutas" class="admin-card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="5" r="3" />
+            <circle cx="19" cy="19" r="3" />
+            <path d="M8 5h9a4 4 0 0 1 0 8H7a3 3 0 0 0 0 6h9" />
+          </svg>
+        </div>
 
-    <a routerLink="paradas" class="admin-card">
-      <h3>Gestión de Paradas</h3>
-      <p>Consultar paradas importadas y habilitar o deshabilitar su disponibilidad.</p>
-    </a>
+        <h3>Gestión de rutas</h3>
+
+        <p>
+          Habilitar o deshabilitar rutas y sus recorridos asociados.
+        </p>
+
+        <span class="card-action">Administrar →</span>
+      </a>
+    </div>
   </section>
 
   <footer>
-    Trayectico — Administración
+    TrayecTico · Plataforma de gestión de transporte público
   </footer>
 </main>
-<app-logout-button />

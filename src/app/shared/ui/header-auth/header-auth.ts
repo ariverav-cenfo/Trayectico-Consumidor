@@ -22,7 +22,7 @@ import { RolService } from '../../../services/rol.service';
     .sign-in { background: white; color: #1c3a34; }
     a:hover { background: #ecf2ef; color: #1c3a34; }
     a:focus-visible { outline: 3px solid #f8b739; outline-offset: 4px; }
-    @media (max-width: 600px) {
+    @media (max-width: 1199px) {
       .register { display: none; }
       a { padding-inline: 12px; font-size: 0.875rem; }
     }

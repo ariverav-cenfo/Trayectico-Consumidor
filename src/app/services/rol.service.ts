@@ -1,3 +1,4 @@
+
 import { Injectable, computed, inject, isDevMode, signal } from '@angular/core';
 import { SesionService } from './sesion.service';
 
@@ -6,7 +7,6 @@ export type Rol = 'publico' | 'usuario' | 'admin';
 
 /**
  * Expone el rol actual a partir de la sesión de Google.
- * En modo de desarrollo se puede simular otro rol con el selector.
  */
 @Injectable({ providedIn: 'root' })
 export class RolService {

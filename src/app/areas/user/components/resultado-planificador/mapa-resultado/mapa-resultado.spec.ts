@@ -438,5 +438,30 @@ describe('MapaResultado', () => {
         'Consulta la tabla de paradas a continuación.',
       );
     });
+    it('dice «Mapa no disponible» sin mencionar la conexión si Mapbox falla con conexión', () => {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+      fixture.detectChanges();
+
+      mapboxMocks.mapInstance.emit('error', { error: new Error('Estilo no encontrado') });
+      fixture.detectChanges();
+
+      const element = fixture.nativeElement as HTMLElement;
+      expect(element.querySelector('.fallback-title')?.textContent?.trim()).toBe(
+        'Mapa no disponible',
+      );
+    });
+
+    it('dice «sin conexión» si el dispositivo pierde la conexión mientras carga el mapa', () => {
+      fixture.detectChanges();
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+
+      mapboxMocks.mapInstance.emit('error', { error: new Error('Network error') });
+      fixture.detectChanges();
+
+      const element = fixture.nativeElement as HTMLElement;
+      expect(element.querySelector('.fallback-title')?.textContent?.trim()).toBe(
+        'Mapa no disponible sin conexión',
+      );
+    });
   });
 });

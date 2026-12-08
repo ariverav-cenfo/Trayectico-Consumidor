@@ -15,10 +15,12 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg>
       </button>
     </header>
+    @if (userName()) {
     <div class="user">
-      <span class="avatar" aria-hidden="true">{{ userName().slice(0, 2).toUpperCase() }}</span
-      ><strong>{{ userName() }}</strong>
+        <span class="avatar" aria-hidden="true">{{ iniciales() }}</span
+        ><strong>{{ userName() }}</strong>
     </div>
+    }
     <nav aria-label="Menú de usuario">
       @for (link of links; track link.route) {
         <a [routerLink]="link.route" (click)="menu.close()"

@@ -28,7 +28,6 @@ describe('Area navigation', () => {
     ['/admin/rutas', 'Habilita o deshabilita rutas'],
     ['/admin/rutas/nueva', 'admin-formulario-ruta works!'],
     ['/admin/rutas/1', 'admin-formulario-ruta works!'],
-    ['/admin/paradas', 'Gestión de Paradas'],
     ['/admin/avisos', 'admin-avisos works!'],
     ['/admin/avisos/nuevo', 'admin-formulario-aviso works!'],
     ['/admin/avisos/1', 'admin-formulario-aviso works!'],
@@ -68,7 +67,7 @@ describe('Area navigation', () => {
     expect(harness.routeNativeElement?.querySelector('app-navigation-bar')).toBeNull();
   });
 
-  it.each(['/no-existe', '/admin/no-existe', '/admin/paradas/nueva', '/admin/paradas/1', '/login', '/registro', '/recuperar'])(
+  it.each(['/no-existe', '/admin/no-existe', '/admin/paradas', '/admin/paradas/nueva', '/admin/paradas/1', '/login', '/registro', '/recuperar'])(
     'shows the public not-found page for %s',
     async (url) => {
       const harness = await RouterTestingHarness.create();
@@ -139,19 +138,4 @@ describe('Acceso a las áreas por rol', () => {
     expect(harness.routeNativeElement?.textContent).toContain('Conocer Trayectico');
   });
 
-  it('vuelve a comprobar la ruta actual cuando cambia el selector', async () => {
-    TestBed.inject(RolService).simular('admin');
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    const router = TestBed.inject(Router);
-    await router.navigateByUrl('/admin');
-    expect(router.url).toBe('/admin');
-
-    const selector: HTMLSelectElement = fixture.nativeElement.querySelector('#rol-simulado');
-    selector.value = 'usuario';
-    selector.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
-
-    expect(router.url).toBe('/acceso-denegado');
-  });
 });

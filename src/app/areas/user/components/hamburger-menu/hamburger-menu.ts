@@ -1,5 +1,5 @@
 import type { NavigationLink } from '../../../../interfaces/navigation-link';
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { PwaService } from '../../../../services/pwa.service';
 import { RouterLink } from '@angular/router';
 import { LogoutButton } from '../../../../shared/ui/logout-button/logout-button';
@@ -12,7 +12,17 @@ import { LogoutButton } from '../../../../shared/ui/logout-button/logout-button'
 })
 export class HamburgerMenu {
   protected readonly pwa = inject(PwaService);
-  readonly userName = input('Nombre de usuario');
+  /** Nombre de la cuenta de Google con sesión iniciada; vacío si no hay sesión. */
+  readonly userName = input('');
+  /** Iniciales para el avatar: primera letra de las dos primeras palabras del nombre. */
+  protected readonly iniciales = computed(() =>
+    this.userName()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((palabra) => palabra[0].toUpperCase())
+      .join(''),
+  );
   protected readonly links: NavigationLink[] = [
     {
       label: 'Planificar viaje',

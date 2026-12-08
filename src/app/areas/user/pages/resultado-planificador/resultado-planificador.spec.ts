@@ -11,7 +11,7 @@ import { HistorialViajesService } from '../../../../services/historial-viajes.se
 import { SesionService } from '../../../../services/sesion.service';
 import { environment } from '../../../../../environments/environment';
 import { By } from '@angular/platform-browser';
-import { MapaResultado } from '../../components/resultado-planificador/mapa-resultado/mapa-resultado';import { TramoResponseDTO, ViajeResponseDTO } from '../../../../interfaces/api-calculo-viaje';
+import { MapaResultado } from '../../components/resultado-planificador/mapa-resultado/mapa-resultado'; import { TramoResponseDTO, ViajeResponseDTO } from '../../../../interfaces/api-calculo-viaje';
 
 const URL_BUSCAR = `${environment.apiUrl}/api/rutas/buscar`;
 
@@ -39,20 +39,20 @@ const crearTramo = (
   parada_abordaje:
     tipo === 'bus'
       ? {
-          codigo_parada: `P-${codigoRuta}-1`,
-          nombre_parada: `Parada Inicio ${codigoRuta}`,
-          lon: -84.1218642,
-          lat: 9.990397,
-        }
+        codigo_parada: `P-${codigoRuta}-1`,
+        nombre_parada: `Parada Inicio ${codigoRuta}`,
+        lon: -84.1218642,
+        lat: 9.990397,
+      }
       : undefined,
   parada_descenso:
     tipo === 'bus'
       ? {
-          codigo_parada: `P-${codigoRuta}-2`,
-          nombre_parada: `Parada Fin ${codigoRuta}`,
-          lon: -84.115,
-          lat: 9.986,
-        }
+        codigo_parada: `P-${codigoRuta}-2`,
+        nombre_parada: `Parada Fin ${codigoRuta}`,
+        lon: -84.115,
+        lat: 9.986,
+      }
       : undefined,
   tarifa: tipo === 'bus' ? 250 : null,
   acepta_pago_electronico: tipo === 'bus' ? pagoElectronico : null,
@@ -181,6 +181,65 @@ describe('ResultadoPlanificador', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('updates the map, steps and payment when selecting another option', async () => {
+    const element = fixture.nativeElement as HTMLElement;
+
+    const options = element.querySelectorAll<HTMLButtonElement>('app-resultados button');
+    expect(options.length).toBe(2);
+
+    const mapaComponent = fixture.debugElement.query(By.directive(MapaResultado))
+      .componentInstance as MapaResultado;
+
+    const firstTramos = mapaComponent.tramos();
+    const firstMarcadores = mapaComponent.marcadoresViaje();
+    expect(firstTramos).toHaveLength(4);
+    expect(firstMarcadores.map((m) => m.nombre)).toContain(
+      'Abordaje: Parada Inicio 0001 (ruta 0001)',
+    );
+    expect(firstMarcadores.map((m) => m.nombre)).toContain(
+      'Bajada: Parada Fin 0001 (ruta 0001)',
+    );
+
+    expect(
+      element.querySelectorAll('app-paso-a-paso .step-item'),
+    ).toHaveLength(MOCK_VIAJE.opciones[0].tramos.length + 1);
+
+    expect(options[0].getAttribute('aria-pressed')).toBe('true');
+
+    options[1].click();
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(options[1].getAttribute('aria-pressed')).toBe('true');
+    expect(options[0].getAttribute('aria-pressed')).toBe('false');
+
+    expect(element.querySelector('app-tarifa')!.textContent).toContain('Acepta pago electrónico');
+    expect(
+      element.querySelectorAll('app-paso-a-paso .step-item'),
+    ).toHaveLength(MOCK_VIAJE.opciones[1].tramos.length + 1);
+
+    const secondTramos = mapaComponent.tramos();
+    const secondMarcadores = mapaComponent.marcadoresViaje();
+    expect(secondTramos).toHaveLength(5);
+    expect(secondTramos).not.toEqual(firstTramos);
+    expect(secondMarcadores.map((m) => m.nombre)).toContain(
+      'Abordaje: Parada Inicio 0002 (ruta 0002)',
+    );
+    expect(secondMarcadores.map((m) => m.nombre)).toContain(
+      'Abordaje: Parada Inicio 0003 (ruta 0003)',
+    );
+
+    expect(element.querySelector('app-tarifa')!.textContent)
+      .toContain('Acepta pago electrónico');
+
+    expect(
+      element
+        .querySelector('app-enlace-detalle-ruta a')!
+        .getAttribute('href'),
+    ).toBe('/rutas/0002');
   });
 
   it('vuelve al planificador con los nombres y las coordenadas, sin el tripId', async () => {
