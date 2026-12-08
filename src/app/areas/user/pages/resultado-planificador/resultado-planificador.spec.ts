@@ -11,7 +11,7 @@ import { HistorialViajesService } from '../../../../services/historial-viajes.se
 import { SesionService } from '../../../../services/sesion.service';
 import { environment } from '../../../../../environments/environment';
 import { By } from '@angular/platform-browser';
-import { MapaResultado } from '../../components/resultado-planificador/mapa-resultado/mapa-resultado';import { TramoResponseDTO, ViajeResponseDTO } from '../../../../interfaces/api-calculo-viaje';
+import { MapaResultado } from '../../components/resultado-planificador/mapa-resultado/mapa-resultado'; import { TramoResponseDTO, ViajeResponseDTO } from '../../../../interfaces/api-calculo-viaje';
 
 const URL_BUSCAR = `${environment.apiUrl}/api/rutas/buscar`;
 
@@ -39,20 +39,20 @@ const crearTramo = (
   parada_abordaje:
     tipo === 'bus'
       ? {
-          codigo_parada: `P-${codigoRuta}-1`,
-          nombre_parada: `Parada Inicio ${codigoRuta}`,
-          lon: -84.1218642,
-          lat: 9.990397,
-        }
+        codigo_parada: `P-${codigoRuta}-1`,
+        nombre_parada: `Parada Inicio ${codigoRuta}`,
+        lon: -84.1218642,
+        lat: 9.990397,
+      }
       : undefined,
   parada_descenso:
     tipo === 'bus'
       ? {
-          codigo_parada: `P-${codigoRuta}-2`,
-          nombre_parada: `Parada Fin ${codigoRuta}`,
-          lon: -84.115,
-          lat: 9.986,
-        }
+        codigo_parada: `P-${codigoRuta}-2`,
+        nombre_parada: `Parada Fin ${codigoRuta}`,
+        lon: -84.115,
+        lat: 9.986,
+      }
       : undefined,
   tarifa: tipo === 'bus' ? 250 : null,
   acepta_pago_electronico: tipo === 'bus' ? pagoElectronico : null,
@@ -215,8 +215,7 @@ describe('ResultadoPlanificador', () => {
 
     expect(options[1].getAttribute('aria-pressed')).toBe('true');
     expect(options[0].getAttribute('aria-pressed')).toBe('false');
-    expect(element.querySelectorAll('app-paso-a-paso .step-item')).toHaveLength(5);
-    
+
     expect(element.querySelector('app-tarifa')!.textContent).toContain('Acepta pago electrónico');
     expect(
       element.querySelectorAll('app-paso-a-paso .step-item'),

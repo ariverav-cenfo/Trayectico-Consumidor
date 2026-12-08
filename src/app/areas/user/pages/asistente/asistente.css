@@ -1,22 +1,208 @@
 :host {
   display: flex;
   flex-direction: column;
-  max-width: 780px;
+  width: 100%;
+  max-width: 1000px;
+  min-width: 0;
   min-height: 100dvh;
   margin-inline: auto;
   background: white;
   color: #202724;
+  box-sizing: border-box;
 }
+
 main {
   display: block;
   width: 100%;
   min-height: 0;
   flex: 1;
-  padding: 32px 32px 104px;
+  padding: 24px 32px 100px;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  main {
+    padding: 20px 24px 90px;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 16px 16px 90px;
+  }
+}
+
+/* Encabezado */
+
+:host ::ng-deep app-encabezado-asistente header {
+  min-height: 56px;
+  padding: 12px 24px;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+:host ::ng-deep app-encabezado-asistente h1 {
+  font-size: 22px;
+  line-height: 1.3;
   margin: 0;
 }
-@media (max-width: 600px) {
-  main {
-    padding: 24px 16px 64px;
+
+:host ::ng-deep app-encabezado-asistente a {
+  padding: 6px;
+}
+
+:host ::ng-deep app-encabezado-asistente svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Nota informativa */
+
+:host ::ng-deep app-nota-asistente aside {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom-width: 1px;
+}
+
+:host ::ng-deep app-nota-asistente p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+:host ::ng-deep app-nota-asistente app-ui-icon {
+  flex-shrink: 0;
+}
+
+:host ::ng-deep app-nota-asistente svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Campo de mensaje */
+
+:host ::ng-deep app-entrada-asistente form {
+  padding: 16px 24px 20px;
+  border-top-width: 1px;
+}
+
+:host ::ng-deep app-entrada-asistente label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:host ::ng-deep app-entrada-asistente .compose {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+:host ::ng-deep app-entrada-asistente input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  height: 44px;
+  padding: 10px 14px;
+  font-size: 16px;
+  border-width: 1px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+:host ::ng-deep app-entrada-asistente button {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+:host ::ng-deep app-entrada-asistente button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:host ::ng-deep app-entrada-asistente svg {
+  width: 22px;
+  height: 22px;
+}
+
+:host ::ng-deep app-entrada-asistente p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+/* Adaptación móvil */
+
+@media (max-width: 480px) {
+  :host ::ng-deep app-encabezado-asistente header {
+    padding: 12px 16px;
   }
+
+  :host ::ng-deep app-encabezado-asistente h1 {
+    font-size: 20px;
+  }
+
+  :host ::ng-deep app-nota-asistente aside {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  :host ::ng-deep app-entrada-asistente form {
+    padding: 12px 16px 16px;
+  }
+}
+
+/* Corrección del botón de volver */
+
+:host ::ng-deep app-encabezado-asistente header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 20px;
+}
+
+:host ::ng-deep app-encabezado-asistente header a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+:host ::ng-deep app-encabezado-asistente app-ui-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
+
+:host ::ng-deep app-encabezado-asistente svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+:host ::ng-deep app-encabezado-asistente h1 {
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 0;
+  padding: 0;
+}
+
+:host ::ng-deep app-encabezado-asistente header a:hover {
+  background: rgba(255, 255, 255, 0.1);
 }

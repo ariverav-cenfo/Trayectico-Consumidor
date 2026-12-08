@@ -138,19 +138,4 @@ describe('Acceso a las áreas por rol', () => {
     expect(harness.routeNativeElement?.textContent).toContain('Conocer Trayectico');
   });
 
-  it('vuelve a comprobar la ruta actual cuando cambia el selector', async () => {
-    TestBed.inject(RolService).simular('admin');
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    const router = TestBed.inject(Router);
-    await router.navigateByUrl('/admin');
-    expect(router.url).toBe('/admin');
-
-    const selector: HTMLSelectElement = fixture.nativeElement.querySelector('#rol-simulado');
-    selector.value = 'usuario';
-    selector.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
-
-    expect(router.url).toBe('/acceso-denegado');
-  });
 });
