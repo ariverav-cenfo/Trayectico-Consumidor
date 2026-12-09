@@ -26,11 +26,6 @@ export class Inicio {
       icon: 'bus',
     },
     {
-      title: 'Enterarse de los avisos',
-      description: 'Averías, bloqueos y cierres de vía que afectan las rutas.',
-      icon: 'bell',
-    },
-    {
       title: 'Pedir ayuda al asistente',
       description: 'Pídale con sus propias palabras que planifique un viaje o consulte una tarifa.',
       icon: 'chat',

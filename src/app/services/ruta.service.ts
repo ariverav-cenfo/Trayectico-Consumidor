@@ -6,6 +6,7 @@ import { environment } from '../../environments/environment';
 import type { TripOption } from '../interfaces/trip-option';
 import { Observable, catchError, map, of, throwError } from 'rxjs';
 
+/**Accceso a las rutas del Servidor (GET /api/rutas y GET /api/rutas/{codigo}).) */
 @Injectable({ providedIn: 'root' })
 export class RutaService {
   private readonly baseUrl = environment.apiUrl;

@@ -2,7 +2,6 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { RutaAdminDTO, RutaEstadoRequestDTO } from "../interfaces/api-ruta-administracion";
-import { environment } from "../../environments/environment";
 
 @Injectable({
     providedIn: 'root'
