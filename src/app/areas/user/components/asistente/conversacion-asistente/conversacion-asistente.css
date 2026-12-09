@@ -46,6 +46,14 @@ button:hover {
   background: #ecf2ef;
 }
 
+button.selected {
+  background: #d6e8df;
+  border: 3px solid #1c3a34;
+  color: #1c3a34;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(28, 58, 52, 0.15);
+}
+
 .messages {
   display: grid;
   gap: 16px;

@@ -21,7 +21,24 @@ main {
   box-sizing: border-box;
 }
 
-@media (max-width: 768px) {
+.options {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.options button {
+  display: grid;
+  gap: 6px;
+}
+
+.options small {
+  font-size: 0.8em;
+  font-weight: normal;
+}
+
+@media (max-width: 600px) {
   main {
     padding: 20px 24px 90px;
   }

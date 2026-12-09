@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHOTON_URL } from './parametros-geo';
-import { GeocodificacionService } from './geocodificacion.service';
+import { GeocodificacionService, buscarLugaresFrecuentes } from './geocodificacion.service';
 import { ResultadoBusqueda } from '../../interfaces/lugar';
 
 /** Respuesta de Photon con un solo resultado: el Hospital México. */
@@ -139,5 +139,75 @@ describe('GeocodificacionService', () => {
     textos.next('Hospital ');
     vi.advanceTimersByTime(300);
     http.expectNone((req) => req.url === PHOTON_URL);
+  });
+
+  describe('lugares frecuentes', () => {
+    it('encuentra sin tildes ni mayúsculas y con palabras a medias', () => {
+      expect(buscarLugaresFrecuentes('hospital mexi').map((l) => l.nombre)).toEqual(['Hospital México']);
+      expect(buscarLugaresFrecuentes('ESCAZU').map((l) => l.nombre)).toContain('Multiplaza Escazú');
+    });
+
+    it('encuentra por alias', () => {
+      expect(buscarLugaresFrecuentes('ucr').map((l) => l.nombre)).toEqual(['Universidad de Costa Rica']);
+      expect(buscarLugaresFrecuentes('sabana').map((l) => l.nombre)).toContain('Parque Metropolitano La Sabana');
+    });
+
+    it('no busca con menos de 3 letras y devuelve como máximo 5', () => {
+      expect(buscarLugaresFrecuentes('ho')).toEqual([]);
+      expect(buscarLugaresFrecuentes('hospital').length).toBeLessThanOrEqual(5);
+    });
+
+    it('devuelve el lugar sin los alias', () => {
+      const [ucr] = buscarLugaresFrecuentes('ucr');
+      expect(Object.keys(ucr).sort()).toEqual(['coordenada', 'detalle', 'nombre']);
+    });
+
+    it('sugerencias muestra los frecuentes al instante y después agrega Photon sin repetir', () => {
+      vi.useFakeTimers();
+      const textos = new Subject<string>();
+      const resultados: ResultadoBusqueda[] = [];
+      textos.pipe(servicio.sugerencias()).subscribe((r) => resultados.push(r));
+
+      textos.next('Hospital México');
+      vi.advanceTimersByTime(300);
+      expect(resultados.at(-1)?.lugares.map((l) => l.nombre)).toEqual(['Hospital México']);
+      expect(resultados.at(-1)?.buscando).toBe(true);
+
+      const otro = {
+        geometry: { coordinates: [-84.0, 9.9] },
+        properties: { name: 'Hospital México Anexo', city: 'San José' },
+      };
+      http
+        .expectOne((req) => req.url === PHOTON_URL)
+        .flush({ features: [...RESPUESTA_HOSPITAL.features, otro] });
+      expect(resultados.at(-1)?.lugares.map((l) => l.nombre)).toEqual(['Hospital México', 'Hospital México Anexo']);
+    });
+
+    it('sugerencias no marca error si Photon falla pero hay frecuentes', () => {
+      vi.useFakeTimers();
+      const textos = new Subject<string>();
+      const resultados: ResultadoBusqueda[] = [];
+      textos.pipe(servicio.sugerencias()).subscribe((r) => resultados.push(r));
+
+      textos.next('ucr');
+      vi.advanceTimersByTime(300);
+      http
+        .expectOne((req) => req.url === PHOTON_URL)
+        .flush('falla', { status: 503, statusText: 'Service Unavailable' });
+      expect(resultados.at(-1)).toEqual({ lugares: buscarLugaresFrecuentes('ucr'), error: false, buscando: false });
+    });
+
+    it('sugerencias deja de esperar a Photon después de 8 segundos', () => {
+      vi.useFakeTimers();
+      const textos = new Subject<string>();
+      const resultados: ResultadoBusqueda[] = [];
+      textos.pipe(servicio.sugerencias()).subscribe((r) => resultados.push(r));
+
+      textos.next('xyzxyz');
+      vi.advanceTimersByTime(300);
+      http.expectOne((req) => req.url === PHOTON_URL);
+      vi.advanceTimersByTime(8000);
+      expect(resultados.at(-1)).toEqual({ lugares: [], error: true, buscando: false });
+    });
   });
 });
