@@ -182,7 +182,10 @@ export class OrigenDestino implements OnChanges {
     if (campo === 'origen') {
       this.errorUbicacion.set(null);
     }
-    this.formulario.controls[campo].setValue(texto);
+    const control = this.formulario.controls[campo];
+    control.setValue(texto);
+    // Mientras escribe no se muestran errores de validación: vuelven al elegir o al buscar.
+    control.markAsUntouched();
   }
 
   /** Guarda el lugar elegido de las sugerencias o del GPS. */

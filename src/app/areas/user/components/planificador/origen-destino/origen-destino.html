@@ -37,6 +37,9 @@
         <span>{{ mensaje }}</span>
       </p>
       }
+      @if (!tieneLugar('origen') && sugerenciasOrigen().buscando) {
+      <p id="buscandoOrigen" class="buscando" role="status">Buscando más lugares…</p>
+      }
       @if (!tieneLugar('origen') && sugerenciasOrigen().lugares.length) {
       <ul id="lstSugerenciasOrigen" class="sugerencias">
         @for (lugar of sugerenciasOrigen().lugares; track $index) {
@@ -69,6 +72,9 @@
         </svg>
         <span>{{ mensaje }}</span>
       </p>
+      }
+      @if (!tieneLugar('destino') && sugerenciasDestino().buscando) {
+      <p id="buscandoDestino" class="buscando" role="status">Buscando más lugares…</p>
       }
       @if (!tieneLugar('destino') && sugerenciasDestino().lugares.length) {
       <ul id="lstSugerenciasDestino" class="sugerencias">

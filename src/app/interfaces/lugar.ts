@@ -24,4 +24,6 @@ export interface Lugar {
 export interface ResultadoBusqueda {
   lugares: Lugar[];
   error: boolean;
+  /** True mientras todavía se espera la respuesta de Photon. */
+  buscando?: boolean;
 }
