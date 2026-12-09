@@ -112,7 +112,7 @@ describe('Acceso a las áreas por rol', () => {
     expect(harness.routeNativeElement?.querySelector('app-navigation-bar')).not.toBeNull();
   });
 
-  it.each(['/planificar', '/historial', '/perfil', '/avisos'])(
+  it.each(['/planificar', '/historial', '/perfil'])(
     'sigue pidiendo sesión para %s',
     async (url) => {
       TestBed.inject(RolService).simular('publico');

@@ -47,10 +47,10 @@ describe('NavigationBar', () => {
     ]);
     expect(el.querySelector('a[href="/historial"]')).toBeNull();
     expect(nav.classList.contains('grid-cols-3')).toBe(true);
-    expect(nav.classList.contains('grid-cols-2')).toBe(false);
+    expect(nav.classList.contains('grid-cols-4')).toBe(false);
   });
 
-  it('muestra la pestaña Historial y usa 5 columnas cuando el usuario inicia sesión', async () => {
+  it('muestra la pestaña Historial y usa 4 columnas cuando el usuario inicia sesión', async () => {
     sesionActiva.set(true);
     fixture.detectChanges();
     await fixture.whenStable();

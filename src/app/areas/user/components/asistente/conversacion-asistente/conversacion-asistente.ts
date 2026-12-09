@@ -6,7 +6,7 @@ import { UiIcon } from '../../../../../shared/ui/ui-icon/ui-icon';
   selector: 'app-conversacion-asistente',
   imports: [RouterLink, UiIcon],
   template: ` <div class="bubble">
-      Hola. Puedo buscar rutas, consultar tarifas y revisar avisos de servicio. ¿Qué necesita?
+      Hola. Puedo buscar rutas y consultar tarifas. ¿Qué necesita?
     </div>
     <div class="suggestions" aria-label="Mensajes sugeridos">
       <button type="button" (click)="suggestion.emit('¿Cómo llego de [A] a [B]?')">

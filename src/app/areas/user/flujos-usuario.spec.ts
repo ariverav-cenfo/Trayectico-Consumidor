@@ -5,7 +5,6 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { DetalleRuta } from './pages/detalle-ruta/detalle-ruta';
 import { Rutas } from './pages/rutas/rutas';
-
 import { Historial } from './pages/historial/historial';
 import { HistorialViajesService } from '../../services/historial-viajes.service';
 import { RUTAS_DEMO } from '../../data/datos-demo';
@@ -132,7 +131,6 @@ describe('User page interactions', () => {
     });
     const http = TestBed.inject(HttpTestingController);
     const harness = await RouterTestingHarness.create('/rutas/0002');
-    // GET /rutas/0002 y GET /avisos?routeId=0002
     await responderPeticiones(http, harness.fixture);
     let element = harness.routeNativeElement!;
     const ramal = element.querySelector<HTMLSelectElement>('#ramal-ruta')!;

@@ -50,7 +50,7 @@ export class AsistenteService {
 
     // 4. Default
     return of({
-      text: 'Puedo ayudarle a consultar rutas, tarifas y avisos de servicio. Pruebe con una de las sugerencias.',
+      text: 'Puedo ayudarle a consultar rutas y tarifas. Pruebe con una de las sugerencias.',
     });
   }
 }

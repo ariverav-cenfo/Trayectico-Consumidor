@@ -1,19 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-
 import { EXAMPLE_OPTIONS } from '../data/demo-trip-options';
-
 import type { Ruta, RutaConRamales } from '../interfaces/ruta';
 import { environment } from '../../environments/environment';
-
 import type { TripOption } from '../interfaces/trip-option';
 import { Observable, catchError, map, of, throwError } from 'rxjs';
 
-/**
- * Acceso a rutas y avisos. Solo GET /rutas y GET /rutas/{codigo} existen en el backend
- * (las paradas y geometría vienen dentro de GET /rutas/{codigo});
- * los avisos siguen siendo datos de ejemplo.
- */
 @Injectable({ providedIn: 'root' })
 export class RutaService {
   private readonly baseUrl = environment.apiUrl;
