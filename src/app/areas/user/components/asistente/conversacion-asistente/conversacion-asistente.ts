@@ -9,10 +9,8 @@ import { UiIcon } from '../../../../../shared/ui/ui-icon/ui-icon';
 @Component({
   selector: 'app-conversacion-asistente',
   imports: [RouterLink, UiIcon],
-  template: `
-    <div class="bubble">
-      Hola. Puedo ayudarle a planificar viajes en autobús.
-      ¿De dónde desea salir y hacia dónde quiere ir?
+  template: ` <div class="bubble">
+      Hola. Puedo buscar rutas y consultar tarifas. ¿Qué necesita?
     </div>
 
     <div class="suggestions" aria-label="Mensajes sugeridos">

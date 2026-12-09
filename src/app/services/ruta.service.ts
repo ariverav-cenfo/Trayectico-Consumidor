@@ -1,19 +1,12 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { AVISOS_DEMO } from '../data/datos-demo';
 import { EXAMPLE_OPTIONS } from '../data/demo-trip-options';
-import type { ValorFiltrosAvisos } from '../interfaces/valor-filtros-avisos';
 import type { Ruta, RutaConRamales } from '../interfaces/ruta';
 import { environment } from '../../environments/environment';
-import type { Aviso } from '../interfaces/aviso';
 import type { TripOption } from '../interfaces/trip-option';
 import { Observable, catchError, map, of, throwError } from 'rxjs';
 
-/**
- * Acceso a rutas y avisos. Solo GET /rutas y GET /rutas/{codigo} existen en el backend
- * (las paradas y geometría vienen dentro de GET /rutas/{codigo});
- * los avisos siguen siendo datos de ejemplo.
- */
+/**Accceso a las rutas del Servidor (GET /api/rutas y GET /api/rutas/{codigo}).) */
 @Injectable({ providedIn: 'root' })
 export class RutaService {
   private readonly baseUrl = environment.apiUrl;
@@ -66,25 +59,6 @@ export class RutaService {
         }
         return this.handleError(error);
       })
-    );
-  }
-
-  /** Busca los avisos de servicio que cumplen los filtros (datos de ejemplo; sin endpoint en el backend). */
-  buscarAvisos(filters?: ValorFiltrosAvisos): Observable<Aviso[]> {
-    return of(
-      AVISOS_DEMO.filter(
-        (alert) =>
-          !filters ||
-          ((!filters.route || alert.routeId === filters.route) &&
-            (!filters.type || alert.type === filters.type)),
-      ).map((alert) => ({ ...alert })),
-    );
-  }
-
-  /** Obtiene el aviso sin resolver de una ruta (datos de ejemplo). */
-  obtenerAvisoActivo(routeId: string | null): Observable<Aviso | undefined> {
-    return this.buscarAvisos().pipe(
-      map((avisos) => avisos.find((alert) => !alert.resolved && alert.routeId === routeId)),
     );
   }
 

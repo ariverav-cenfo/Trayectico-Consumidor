@@ -1,9 +1,7 @@
 <main>
   @if (current(); as route) {
   <app-encabezado-ruta [route]="route" />
-  @if (activeAlert(); as alert) {
-  <app-aviso-ruta [alert]="alert" />
-  }
+
 
   <app-controles-ruta
     [route]="route"

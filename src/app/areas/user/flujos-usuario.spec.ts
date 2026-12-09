@@ -5,7 +5,6 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { DetalleRuta } from './pages/detalle-ruta/detalle-ruta';
 import { Rutas } from './pages/rutas/rutas';
-import { Avisos } from './pages/avisos/avisos';
 import { Historial } from './pages/historial/historial';
 import { HistorialViajesService } from '../../services/historial-viajes.service';
 import { RUTAS_DEMO } from '../../data/datos-demo';
@@ -59,7 +58,6 @@ const RAMALES = [
 /**
  * Responde las peticiones HTTP pendientes. El backend expone GET /rutas y
  * GET /rutas/{codigo} (con ramales, recorridos, paradas y geometría);
- * solo los avisos siguen siendo datos de ejemplo y no pasan por HTTP.
  */
 async function responderPeticiones(http: HttpTestingController, estable: { whenStable(): Promise<unknown> }) {
   // Las peticiones se emiten cuando los efectos de los signals ya corrieron.
@@ -133,10 +131,8 @@ describe('User page interactions', () => {
     });
     const http = TestBed.inject(HttpTestingController);
     const harness = await RouterTestingHarness.create('/rutas/0002');
-    // GET /rutas/0002 y GET /avisos?routeId=0002
     await responderPeticiones(http, harness.fixture);
     let element = harness.routeNativeElement!;
-    expect(element.querySelector('app-aviso-ruta')!.textContent).toContain('Cierre de vía');
     const ramal = element.querySelector<HTMLSelectElement>('#ramal-ruta')!;
     ramal.value = 'principal';
     ramal.dispatchEvent(new Event('change'));
@@ -152,7 +148,6 @@ describe('User page interactions', () => {
     await harness.navigateByUrl('/rutas/0003');
     await responderPeticiones(http, harness.fixture);
     element = harness.routeNativeElement!;
-    expect(element.querySelector('app-aviso-ruta')!.textContent).toContain('Avería');
     expect(element.querySelector('app-tarifas-ruta')!.textContent).toContain('Tarifa no disponible');
     await harness.navigateByUrl('/rutas/0004');
     await responderPeticiones(http, harness.fixture);
@@ -196,9 +191,7 @@ describe('User page interactions', () => {
     const fixture = TestBed.createComponent(Rutas);
     await responderPeticiones(http, fixture);
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelectorAll('app-tarjeta-ruta')).toHaveLength(4);
-    // Solo las rutas 0002 y 0003 tienen aviso activo.
-    expect(element.querySelectorAll('app-tarjeta-ruta .badge.warning')).toHaveLength(2);
+
     element.querySelector<HTMLButtonElement>('app-lista-rutas button')!.click();
     await fixture.whenStable();
     expect(element.querySelectorAll('app-tarjeta-ruta')).toHaveLength(6);
@@ -212,33 +205,6 @@ describe('User page interactions', () => {
     search.dispatchEvent(new Event('input'));
     await responderPeticiones(http, fixture);
     expect(element.textContent).toContain('No se encontraron rutas');
-  });
-
-  it('combines route and alert type filters, including the empty state', async () => {
-    TestBed.configureTestingModule({
-      imports: [Avisos],
-      providers: [
-        provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
-    });
-    const http = TestBed.inject(HttpTestingController);
-    const fixture = TestBed.createComponent(Avisos);
-    await responderPeticiones(http, fixture);
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelectorAll('app-tarjeta-aviso')).toHaveLength(3);
-    const route = element.querySelector<HTMLSelectElement>('#alert-route')!;
-    route.value = '0002';
-    route.dispatchEvent(new Event('change'));
-    await responderPeticiones(http, fixture);
-    expect(element.querySelectorAll('app-tarjeta-aviso')).toHaveLength(1);
-    const type = element.querySelector<HTMLSelectElement>('#alert-type')!;
-    type.value = 'Avería';
-    type.dispatchEvent(new Event('change'));
-    await responderPeticiones(http, fixture);
-    expect(element.querySelectorAll('app-tarjeta-aviso')).toHaveLength(0);
-    expect(element.textContent).toContain('No hay avisos');
   });
 
 });
