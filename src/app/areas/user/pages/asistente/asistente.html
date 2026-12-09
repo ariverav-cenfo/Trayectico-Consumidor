@@ -1,6 +1,18 @@
 <app-encabezado-asistente />
 <app-nota-asistente />
 <main aria-label="Asistente de viajes">
-  <app-conversacion-asistente [messages]="messages()" (suggestion)="send($event)" />
+  <app-conversacion-asistente
+    [messages]="messages()"
+    [seleccionOrigen]="pendingOrigin()"
+    [seleccionDestino]="pendingDestination()"
+    (suggestion)="send($event)"
+    (selectOrigin)="seleccionarOrigen($event)"
+    (selectDestination)="seleccionarDestino($event)"
+  />
 </main>
+
+@if (loading()) {
+  <p role="status">Interpretando su solicitud...</p>
+}
+
 <app-entrada-asistente (send)="send($event)" />

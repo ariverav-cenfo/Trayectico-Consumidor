@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
         id="assistant-message"
         name="message"
         [(ngModel)]="draft"
-        placeholder="Ejemplo: ¿Qué ruta pasa por [lugar]?"
+        placeholder="Ejemplo: ¿Qué ruta pasa por San Pedro?"
         autocomplete="off"
       /><button type="submit" aria-label="Enviar mensaje" [disabled]="!draft.trim()">
         <svg viewBox="0 0 24 24" aria-hidden="true">
