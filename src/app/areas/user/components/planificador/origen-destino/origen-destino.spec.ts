@@ -74,7 +74,9 @@ describe('OrigenDestino', () => {
   ): Promise<void> {
     await escribir(campo, nombre);
     await responder(nombre, respuestaPhoton(nombre, lat, lon));
-    element.querySelector<HTMLButtonElement>(`#lstSugerencias${campo} button`)!.click();
+    // Elige la sugerencia de Photon con ese nombre: los lugares frecuentes salen primero en la lista.
+    const botones = [...element.querySelectorAll<HTMLButtonElement>(`#lstSugerencias${campo} button`)];
+    (botones.find((boton) => boton.querySelector('span')?.textContent?.trim() === nombre) ?? botones[0]).click();
     await fixture.whenStable();
   }
 
@@ -129,6 +131,24 @@ describe('OrigenDestino', () => {
     expect(mensaje('Origen')).toContain('No encontramos esa dirección');
   });
 
+  it('no muestra el error mientras se vuelve a escribir después de buscar', async () => {
+    await escribir('Origen', 'Calle inventada');
+    await responder('Calle inventada', { features: [] });
+    await buscar();
+    expect(mensaje('Origen')).toContain('No encontramos esa dirección');
+
+    await escribir('Origen', 'Calle inventad');
+    await responder('Calle inventad', { features: [] });
+    expect(mensaje('Origen')).toBeNull();
+  });
+
+  it('dice que sigue buscando mientras Photon no responde', async () => {
+    await escribir('Origen', 'Hospital');
+    expect(element.querySelector('#buscandoOrigen')?.textContent).toContain('Buscando');
+    await responder('Hospital', { features: [] });
+    expect(element.querySelector('#buscandoOrigen')).toBeNull();
+  });
+
   it('avisa cuando el lugar está fuera de la GAM', async () => {
     await elegirLugar('Origen', 'Puntarenas', 9.9763, -84.8384);
     expect(mensaje('Origen')).toContain('fuera de la cobertura');
@@ -140,8 +160,8 @@ describe('OrigenDestino', () => {
     expect(mensaje('Destino')).toContain('mismo lugar');
   });
 
-  it('avisa cuando Photon falla', async () => {
-    await escribir('Origen', 'Hospital');
+  it('avisa cuando Photon falla y no hay lugares frecuentes que sugerir', async () => {
+    await escribir('Origen', 'Calle inventada');
     http
       .expectOne((req) => req.url === PHOTON_URL)
       .flush('falla', { status: 503, statusText: 'Service Unavailable' });

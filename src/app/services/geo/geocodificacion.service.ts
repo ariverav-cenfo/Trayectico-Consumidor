@@ -8,7 +8,9 @@ import {
   distinctUntilChanged,
   map,
   of,
+  startWith,
   switchMap,
+  timeout,
 } from 'rxjs';
 import {
   CENTRO_GAM,
@@ -19,6 +21,10 @@ import {
   PHOTON_URL,
 } from './parametros-geo';
 import { Lugar, ResultadoBusqueda } from '../../interfaces/lugar';
+import { LUGARES_FRECUENTES } from '../../data/lugares-frecuentes';
+
+/** Tiempo máximo de espera a Photon; después se muestra el error (o solo los lugares frecuentes). */
+const ESPERA_MAXIMA_PHOTON_MS = 8000;
 
 /** Un resultado de Photon (GeoJSON). Los nombres siguen el JSON de Photon. */
 interface FeaturePhoton {
@@ -79,6 +85,53 @@ function sinRepetidos(lugares: Lugar[]): Lugar[] {
   });
 }
 
+/** Pasa el texto a minúscula y le quita las tildes, para comparar sin importar cómo se escribió. */
+function normalizar(texto: string): string {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+/** Separa un texto normalizado en palabras (por espacios o guiones). */
+function palabrasDe(texto: string): string[] {
+  return normalizar(texto).split(/[\s-]+/).filter(Boolean);
+}
+
+/**
+ * Busca en los lugares frecuentes, sin consultar a nadie.
+ * Coincide cuando cada palabra escrita es el inicio de una palabra del nombre o de un alias:
+ * "hospital me" encuentra "Hospital México" y "ucr" encuentra "Universidad de Costa Rica".
+ *
+ * @param texto lo que la persona escribió
+ * @returns hasta MAX_SUGERENCIAS lugares, o una lista vacía con menos de 3 letras
+ */
+export function buscarLugaresFrecuentes(texto: string): Lugar[] {
+  if (texto.trim().length < MIN_CARACTERES_BUSQUEDA) {
+    return [];
+  }
+  const escritas = palabrasDe(texto);
+  return LUGARES_FRECUENTES.filter((lugar) =>
+    [lugar.nombre, ...(lugar.alias ?? [])].some((nombre) => {
+      const palabras = palabrasDe(nombre);
+      return escritas.every((escrita) => palabras.some((palabra) => palabra.startsWith(escrita)));
+    }),
+  )
+    .slice(0, MAX_SUGERENCIAS)
+    .map(({ nombre, detalle, coordenada }) => ({ nombre, detalle, coordenada }));
+}
+
+/**
+ * Junta los lugares frecuentes (primero) con los de Photon, sin repetir nombres.
+ * Solo hay error si Photon falló y no hay lugares frecuentes que mostrar.
+ */
+function combinar(frecuentes: Lugar[], photon: ResultadoBusqueda): ResultadoBusqueda {
+  const nombresFrecuentes = new Set(frecuentes.map((lugar) => normalizar(lugar.nombre)));
+  const dePhoton = photon.lugares.filter((lugar) => !nombresFrecuentes.has(normalizar(lugar.nombre)));
+  return {
+    lugares: [...frecuentes, ...dePhoton],
+    error: photon.error && frecuentes.length === 0,
+    buscando: false,
+  };
+}
+
 /**
  * Busca direcciones dentro de la GAM con Photon (autocompletado).
  * Si se cambia de proveedor (plan B: Geoapify), solo cambia este archivo.
@@ -107,6 +160,7 @@ export class GeocodificacionService {
       .set('bbox', `${LIMITE_GAM.lonMin},${LIMITE_GAM.latMin},${LIMITE_GAM.lonMax},${LIMITE_GAM.latMax}`);
 
     return this.http.get<RespuestaPhoton>(PHOTON_URL, { params }).pipe(
+      timeout(ESPERA_MAXIMA_PHOTON_MS),
       map((respuesta) => ({
         lugares: sinRepetidos(respuesta.features.filter(esLugarValido).map(aLugar)),
         error: false,
@@ -118,6 +172,7 @@ export class GeocodificacionService {
   /**
    * Operador para el campo de texto: espera 300 ms sin escribir, ignora el mismo texto
    * repetido y cancela la búsqueda anterior si llega una nueva.
+   * Muestra al instante los lugares frecuentes que coinciden y agrega los de Photon cuando llegan.
    * Uso en el componente: control.valueChanges.pipe(this.geocodificacion.sugerencias())
    */
   sugerencias(): OperatorFunction<string, ResultadoBusqueda> {
@@ -126,7 +181,13 @@ export class GeocodificacionService {
         debounceTime(ESPERA_BUSQUEDA_MS),
         map((texto) => texto.trim()),
         distinctUntilChanged(),
-        switchMap((texto) => this.buscar(texto)),
+        switchMap((texto) => {
+          const frecuentes = buscarLugaresFrecuentes(texto);
+          return this.buscar(texto).pipe(
+            map((photon) => combinar(frecuentes, photon)),
+            startWith({ lugares: frecuentes, error: false, buscando: true }),
+          );
+        }),
       );
   }
 }

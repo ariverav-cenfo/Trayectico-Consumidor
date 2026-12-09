@@ -61,7 +61,9 @@ describe('Planificador', () => {
       .expectOne((req) => req.url === PHOTON_URL && req.params.get('q') === nombre)
       .flush(respuestaPhoton(nombre, lat, lon));
     await fixture.whenStable();
-    element.querySelector<HTMLButtonElement>(`#lstSugerencias${campo} button`)!.click();
+    // Elige la sugerencia de Photon con ese nombre: los lugares frecuentes salen primero en la lista.
+    const botones = [...element.querySelectorAll<HTMLButtonElement>(`#lstSugerencias${campo} button`)];
+    (botones.find((boton) => boton.querySelector('span')?.textContent?.trim() === nombre) ?? botones[0]).click();
     await fixture.whenStable();
   }
 
