@@ -9,7 +9,7 @@ import { environment } from "../../environments/environment";
 })
 export class GestionRutaService {
     private readonly http = inject(HttpClient);
-    private readonly apiUrl = '/api/admin/rutas';
+    private readonly apiUrl = `${environment.apiUrl}/api/admin/rutas`;
 
     listarRutasAdmin(): Observable<RutaAdminDTO[]> {
     return this.http.get<RutaAdminDTO[]>(this.apiUrl);
